@@ -3,379 +3,363 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>APEX MARKETS — Live Intelligence Terminal</title>
-<!-- TradingView iframe embed — zero JS dependency, works on all hosting platforms -->
+<title>APEX MARKETS PRO — Universal Terminal</title>
+<!-- TradingView iframe approach - no JS widget needed, works everywhere -->
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&family=Exo+2:wght@300;400;500;600&display=swap');
-
-:root {
-  --bg: #03070d;
-  --p1: #060e1a;
-  --p2: #091525;
-  --p3: #0c1c30;
-  --bdr: #0f2035;
-  --bdr2: #16304a;
-  --acc: #00bfff;
-  --acc2: #ff8c00;
-  --acc3: #7fff00;
-  --grn: #00e676;
-  --red: #ff1744;
-  --yel: #ffd600;
-  --txt: #b8d4f0;
-  --mut: #254060;
-  --dim: #071020;
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=JetBrains+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap');
+:root{
+  --bg:#06040c;--p1:#0a0714;--p2:#0f0b1c;--p3:#140f24;
+  --bdr:#1a1530;--bdr2:#241d40;
+  --acc:#a855f7;--acc2:#ec4899;--acc3:#22d3ee;
+  --grn:#10b981;--red:#f43f5e;--yel:#f59e0b;
+  --txt:#e2d9f3;--mut:#3d3060;--dim:#080510;
 }
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--txt);font-family:'DM Sans',sans-serif;display:flex;flex-direction:column}
 
-* { margin: 0; padding: 0; box-sizing: border-box; }
+/* bg grid */
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(168,85,247,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(168,85,247,.025) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0}
+body::after{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 70% 40% at 50% -5%,rgba(168,85,247,.07),transparent);pointer-events:none;z-index:0}
 
-body {
-  background: var(--bg);
-  color: var(--txt);
-  font-family: 'Exo 2', sans-serif;
-  min-height: 100vh;
-  overflow-x: hidden;
-}
+/* ── HEADER ── */
+.hdr{position:sticky;top:0;z-index:900;background:rgba(6,4,12,.97);backdrop-filter:blur(24px);border-bottom:1px solid var(--bdr2);padding:0 24px;height:58px;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:900}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:19px;letter-spacing:-0.5px;background:linear-gradient(135deg,var(--acc),var(--acc2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.logo-sub{font-family:'JetBrains Mono',monospace;font-size:7px;color:var(--mut);letter-spacing:2px;margin-top:2px}
+.hdr-right{display:flex;align-items:center;gap:10px}
+.s-chip{display:flex;align-items:center;gap:6px;padding:4px 11px;border:1px solid var(--bdr2)}
+.s-dot{width:5px;height:5px;border-radius:50%}
+.s-dot.ok{background:var(--grn);box-shadow:0 0 6px var(--grn);animation:pk 2s infinite}
+.s-dot.busy{background:var(--yel);box-shadow:0 0 6px var(--yel)}
+.s-dot.err{background:var(--red);box-shadow:0 0 6px var(--red)}
+@keyframes pk{0%,100%{opacity:1}50%{opacity:.4}}
+.s-txt{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:.5px}
+.s-txt.ok{color:var(--grn)}.s-txt.busy{color:var(--yel)}.s-txt.err{color:var(--red)}
+.upd{font-family:'JetBrains Mono',monospace;font-size:7px;color:var(--mut)}
+.btn{background:transparent;border:1px solid;padding:7px 15px;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:500;letter-spacing:1px;cursor:pointer;transition:all .15s;text-transform:uppercase}
+.btn-p{border-color:var(--acc);color:var(--acc)}
+.btn-p:hover:not(:disabled){background:var(--acc);color:#000}
+.btn-ai{border-color:var(--acc2);color:var(--acc2)}
+.btn-ai:hover:not(:disabled){background:var(--acc2);color:#fff;box-shadow:0 0 18px rgba(236,72,153,.3)}
+.btn:disabled{opacity:.3;cursor:not-allowed}
 
-/* Atmosphere */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 60% 30% at 20% 0%, rgba(0,191,255,.04), transparent),
-    radial-gradient(ellipse 60% 30% at 80% 100%, rgba(255,140,0,.03), transparent);
-  pointer-events: none;
-  z-index: 0;
-}
+/* ── SEARCH ROW ── */
+.search-row{position:relative;z-index:800;background:var(--p1);border-bottom:1px solid var(--bdr);padding:12px 24px;display:flex;align-items:flex-start;gap:10px}
 
-/* ══ HEADER ══ */
-.hdr {
-  position: sticky; top: 0; z-index: 900;
-  background: rgba(3,7,13,.98);
-  backdrop-filter: blur(20px);
-  border-bottom: 1px solid var(--bdr2);
-  height: 54px;
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 0 24px;
-}
+/* Search input + autocomplete */
+.search-wrap{position:relative;flex:1}
+.search-input{width:100%;background:var(--p2);border:1px solid var(--bdr2);color:var(--txt);padding:10px 36px 10px 14px;font-family:'JetBrains Mono',monospace;font-size:12px;outline:none;transition:border-color .15s;letter-spacing:.5px}
+.search-input:focus{border-color:var(--acc)}
+.search-input::placeholder{color:var(--mut)}
+.s-clear{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:transparent;border:none;color:var(--mut);cursor:pointer;font-size:13px;padding:4px;display:none}
+.s-clear.vis{display:block}
+.ac{position:absolute;top:calc(100% + 3px);left:0;right:0;background:var(--p2);border:1px solid var(--bdr2);z-index:900;max-height:280px;overflow-y:auto;display:none;box-shadow:0 8px 32px rgba(0,0,0,.4)}
+.ac.open{display:block}
+.ac-item{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;cursor:pointer;transition:background .1s;border-bottom:1px solid var(--bdr)}
+.ac-item:last-child{border-bottom:none}
+.ac-item:hover,.ac-item.foc{background:rgba(168,85,247,.1)}
+.ac-sym{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--acc);min-width:90px;font-weight:500}
+.ac-name{font-size:11px;color:var(--txt);flex:1;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ac-type{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--mut);border:1px solid var(--bdr);padding:2px 6px;white-space:nowrap}
+.ac-ld{padding:12px 14px;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--mut);text-align:center;animation:blink 1s infinite}
+.ac-mt{padding:12px 14px;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--mut);text-align:center}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
 
-.logo {
-  font-family: 'Orbitron', monospace;
-  font-weight: 900; font-size: 17px; letter-spacing: 3px;
-  color: var(--acc);
-  text-shadow: 0 0 20px rgba(0,191,255,.5);
-  display: flex; align-items: center; gap: 10px;
-}
-.logo-dot {
-  width: 8px; height: 8px; border-radius: 50%;
-  background: var(--grn); box-shadow: 0 0 10px var(--grn);
-  animation: throb 2s ease-in-out infinite;
-}
-@keyframes throb { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.4);opacity:.5} }
+/* Preset + TF */
+.ctrl-group{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.preset-wrap{position:relative}
+.preset{background:var(--p2);border:1px solid var(--bdr2);color:var(--txt);padding:10px 28px 10px 12px;font-family:'JetBrains Mono',monospace;font-size:11px;outline:none;cursor:pointer;appearance:none;-webkit-appearance:none;min-width:200px;transition:border-color .15s}
+.preset:focus{border-color:var(--acc)}
+.preset-arr{position:absolute;right:9px;top:50%;transform:translateY(-50%);color:var(--acc);pointer-events:none;font-size:9px}
+.tf-grp{display:flex;gap:4px}
+.tf-b{background:transparent;color:var(--mut);border:1px solid var(--bdr2);padding:5px 12px;font-family:'JetBrains Mono',monospace;font-size:10px;cursor:pointer;transition:all .15s;letter-spacing:1px}
+.tf-b.on,.tf-b:hover{background:var(--acc);color:#000;border-color:var(--acc)}
 
-.hdr-mid { display: flex; align-items: center; gap: 8px; }
-.tf-lbl { font-family: 'Share Tech Mono', monospace; font-size: 9px; color: var(--mut); letter-spacing: 2px; margin-right: 4px; }
-.tf-btn {
-  background: transparent; color: var(--mut);
-  border: 1px solid var(--bdr2);
-  padding: 5px 14px; font-family: 'Share Tech Mono', monospace; font-size: 10px;
-  cursor: pointer; letter-spacing: 1px; transition: all .15s;
-}
-.tf-btn.on, .tf-btn:hover { background: var(--acc); color: #000; border-color: var(--acc); box-shadow: 0 0 14px rgba(0,191,255,.3); }
+/* ── INSTRUMENT DISPLAY HEADER ── */
+.inst-hdr{position:relative;z-index:1;background:var(--p1);border-bottom:1px solid var(--bdr);padding:14px 24px;display:flex;justify-content:space-between;align-items:center;display:none}
+.inst-name-big{font-family:'Syne',sans-serif;font-weight:800;font-size:24px;letter-spacing:-0.5px;color:var(--txt)}
+.inst-meta-sm{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--mut);margin-top:3px;letter-spacing:1px}
+.price-mega{text-align:right}
+.price-big{font-family:'JetBrains Mono',monospace;font-size:28px;color:var(--txt);font-weight:400;min-width:180px;text-align:right;display:block}
+.price-chg-sm{font-family:'JetBrains Mono',monospace;font-size:10px;margin-top:3px}
+.price-chg-sm.up{color:var(--grn)}.price-chg-sm.dn{color:var(--red)}
 
-.hdr-right { display: flex; align-items: center; gap: 12px; }
-.status-bar {
-  display: flex; align-items: center; gap: 7px;
-  padding: 4px 12px; border: 1px solid var(--bdr2);
-}
-.sd { width: 6px; height: 6px; border-radius: 50%; }
-.sd.ok { background: var(--grn); box-shadow: 0 0 6px var(--grn); animation: throb 2s infinite; }
-.sd.busy { background: var(--yel); box-shadow: 0 0 6px var(--yel); }
-.sd.err { background: var(--red); box-shadow: 0 0 6px var(--red); }
-.st { font-family: 'Share Tech Mono', monospace; font-size: 9px; letter-spacing: 1px; }
-.st.ok { color: var(--grn); } .st.busy { color: var(--yel); } .st.err { color: var(--red); }
+/* ── EMPTY STATE ── */
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px;position:relative;z-index:1}
+.empty-title{font-family:'Syne',sans-serif;font-weight:700;font-size:20px;color:var(--mut);margin-bottom:10px}
+.empty-sub{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--mut);line-height:1.8}
+.empty-instruments{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:20px}
+.quick-btn{background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.2);color:var(--acc);padding:6px 14px;font-family:'JetBrains Mono',monospace;font-size:9px;cursor:pointer;transition:all .15s;letter-spacing:.5px}
+.quick-btn:hover{background:var(--acc);color:#000}
 
-.upd { font-family: 'Share Tech Mono', monospace; font-size: 8px; color: var(--mut); }
+/* ── MAIN CONTENT ── */
+.content{position:relative;z-index:1;padding:16px 24px;display:none;flex:1}
+.content-grid{display:grid;grid-template-columns:1fr 360px;gap:16px;height:100%}
 
-.btn {
-  background: transparent; border: 1px solid; cursor: pointer;
-  padding: 7px 16px; font-family: 'Orbitron', monospace;
-  font-size: 9px; font-weight: 700; letter-spacing: 2px;
-  transition: all .15s; text-transform: uppercase;
-}
-.btn-c { border-color: var(--acc); color: var(--acc); }
-.btn-c:hover:not(:disabled) { background: var(--acc); color: #000; box-shadow: 0 0 18px rgba(0,191,255,.35); }
-.btn-ai { border-color: var(--acc2); color: var(--acc2); }
-.btn-ai:hover:not(:disabled) { background: var(--acc2); color: #000; box-shadow: 0 0 18px rgba(255,140,0,.35); }
-.btn:disabled { opacity: .3; cursor: not-allowed; }
+/* Chart panel */
+.chart-panel{background:var(--p1);border:1px solid var(--bdr2);display:flex;flex-direction:column}
+.chart-top{padding:10px 14px;border-bottom:1px solid var(--bdr);display:flex;justify-content:space-between;align-items:center}
+.chart-sym-name{font-family:'Syne',sans-serif;font-weight:700;font-size:15px;color:var(--txt)}
+.chart-sym-sub{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--mut);margin-top:2px}
+.chart-legend{display:flex;gap:10px}
+.leg{display:flex;align-items:center;gap:4px;font-family:'JetBrains Mono',monospace;font-size:7px;color:var(--mut)}
+.leg-line{width:12px;height:1.5px}
+.tv-wrap{flex:1;min-height:400px;position:relative;background:var(--p2)}
+.tv-wrap iframe{width:100%;height:100%;border:none;display:block}
 
-/* ══ INSTRUMENT SELECTOR BAR ══ */
-.inst-bar {
-  position: relative; z-index: 1;
-  background: var(--p1);
-  border-bottom: 1px solid var(--bdr);
-  display: flex; align-items: center; gap: 0;
-  overflow-x: auto;
-  padding: 0 24px;
-}
-.inst-tab {
-  display: flex; align-items: center; gap: 8px;
-  padding: 10px 18px;
-  border-right: 1px solid var(--bdr);
-  cursor: pointer;
-  transition: background .15s;
-  white-space: nowrap;
-  min-width: 150px;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
-}
-.inst-tab:hover { background: rgba(0,191,255,.05); }
-.inst-tab.on {
-  background: rgba(0,191,255,.06);
-  border-bottom-color: var(--acc);
-}
-.inst-tab-name {
-  font-family: 'Orbitron', monospace; font-weight: 700;
-  font-size: 11px; letter-spacing: 1px; color: var(--acc);
-}
-.inst-tab-price {
-  font-family: 'Share Tech Mono', monospace; font-size: 11px;
-  color: var(--txt); margin-left: auto;
-}
-.inst-tab-chg { font-family: 'Share Tech Mono', monospace; font-size: 9px; }
-.inst-tab-chg.up { color: var(--grn); } .inst-tab-chg.dn { color: var(--red); }
+/* Right panel */
+.right-col{display:flex;flex-direction:column;gap:12px}
 
-/* ══ MAIN LAYOUT ══ */
-.main { position: relative; z-index: 1; padding: 18px 24px; }
+/* Signal card */
+.sig-card{background:var(--p1);border:1px solid var(--bdr2);padding:12px 14px}
+.sig-title{font-family:'JetBrains Mono',monospace;font-size:7px;color:var(--mut);letter-spacing:2px;margin-bottom:10px}
+.sig-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.sig-cell{background:var(--p2);border:1px solid var(--bdr);padding:8px 10px}
+.sig-lbl{font-family:'JetBrains Mono',monospace;font-size:7px;color:var(--mut);letter-spacing:1.5px;margin-bottom:4px;text-transform:uppercase}
+.sig-val{font-family:'Syne',sans-serif;font-size:13px;font-weight:700}
+.sig-sub{font-family:'JetBrains Mono',monospace;font-size:7px;color:var(--mut);margin-top:2px}
+.buy{color:var(--grn)}.sell{color:var(--red)}.none{color:var(--mut)}.neut{color:var(--yel)}
+.c-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;font-family:'JetBrains Mono',monospace;font-size:9px;border-radius:1px}
+.c-pill.invest{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);color:var(--grn)}
+.c-pill.watch{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);color:var(--yel)}
+.c-pill.wait{background:rgba(244,63,94,.08);border:1px solid rgba(244,63,94,.25);color:var(--red)}
 
-.content-wrap {
-  display: grid;
-  grid-template-columns: 1fr 370px;
-  gap: 16px;
-}
+/* Analysis card */
+.anal-card{background:var(--p1);border:1px solid var(--bdr2);flex:1;display:flex;flex-direction:column}
+.tab-row{display:flex;border-bottom:1px solid var(--bdr)}
+.tab-b{background:transparent;border:none;color:var(--mut);padding:8px 10px;font-family:'JetBrains Mono',monospace;font-size:7px;letter-spacing:1px;cursor:pointer;transition:color .15s;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tab-b.on{color:var(--acc);border-bottom-color:var(--acc)}.tab-b:hover:not(.on){color:var(--txt)}
+.tab-body{padding:12px 14px;overflow-y:auto;flex:1}
+.tp{display:none}.tp.on{display:block}
+.btxt{font-size:11px;line-height:1.8;color:#3d2d60;font-weight:300}
+.btxt strong{color:var(--txt);font-weight:500}
 
-/* ══ LEFT: CHART PANEL ══ */
-.chart-panel { background: var(--p1); border: 1px solid var(--bdr2); }
+.ma-row{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:8px}
+.ma-box{background:var(--p2);border:1px solid var(--bdr);padding:6px 8px}
+.ma-p{font-family:'JetBrains Mono',monospace;font-size:7px;color:var(--mut);letter-spacing:1px;margin-bottom:3px}
+.ma-v{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--txt)}
+.ma-s{font-size:7px;margin-top:2px}
+.fib-row{display:flex;align-items:center;gap:6px;margin-bottom:2px}
+.fib-lbl{font-family:'JetBrains Mono',monospace;font-size:7px;color:var(--mut);width:38px}
+.fib-track{flex:1;height:2px;background:var(--bdr2);border-radius:1px}
+.fib-fill{height:100%;border-radius:1px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .4s}
+.fib-prc{font-family:'JetBrains Mono',monospace;font-size:7px;color:var(--txt);width:60px;text-align:right}
+.fib-cur{background:rgba(168,85,247,.07);padding:1px 3px}
+.wave-box{background:var(--p2);border:1px solid var(--bdr);padding:8px 10px;margin-bottom:7px;display:flex;align-items:center;gap:8px}
+.wave-nm{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;min-width:65px}
+.wave-nm.bull{color:var(--grn)}.wave-nm.bear{color:var(--red)}.wave-nm.neut{color:var(--yel)}
+.wave-dt{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--mut);line-height:1.5}
+.macro-bear{background:rgba(244,63,94,.06);border:1px solid rgba(244,63,94,.18);border-left:2px solid var(--red);padding:7px 10px;margin-bottom:6px}
+.macro-bull{background:rgba(16,185,129,.05);border:1px solid rgba(16,185,129,.12);border-left:2px solid var(--grn);padding:7px 10px;margin-bottom:6px}
+.macro-neut{background:rgba(245,158,11,.04);border:1px solid rgba(245,158,11,.12);border-left:2px solid var(--yel);padding:7px 10px;margin-bottom:6px}
+.macro-hdr{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:.5px;margin-bottom:4px}
+.macro-hdr.bear{color:var(--red)}.macro-hdr.bull{color:var(--grn)}.macro-hdr.neut{color:var(--yel)}
+.geo-chips{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
+.geo-chip{background:rgba(168,85,247,.07);border:1px solid rgba(168,85,247,.18);color:var(--acc);font-family:'JetBrains Mono',monospace;font-size:7px;padding:2px 6px}
 
-.chart-hdr {
-  display: flex; justify-content: space-between; align-items: center;
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--bdr);
-}
-.chart-title { font-family: 'Orbitron', monospace; font-size: 13px; font-weight: 700; letter-spacing: 2px; color: var(--acc); }
-.chart-meta { font-family: 'Share Tech Mono', monospace; font-size: 8px; color: var(--mut); margin-top: 2px; letter-spacing: 1px; }
-.chart-info { text-align: right; }
-.chart-price { font-family: 'Share Tech Mono', monospace; font-size: 20px; color: var(--txt); }
-.chart-chg { font-family: 'Share Tech Mono', monospace; font-size: 10px; margin-top: 3px; }
-.chart-chg.up { color: var(--grn); } .chart-chg.dn { color: var(--red); }
+/* ── AI MODAL ── */
+.ai-modal{display:none;position:fixed;inset:0;z-index:2000;background:rgba(6,4,12,.97);backdrop-filter:blur(24px);overflow-y:auto;padding:24px;align-items:flex-start;justify-content:center}
+.ai-modal.open{display:flex}
+.ai-box{background:var(--p1);border:1px solid var(--bdr2);border-top:2px solid var(--acc2);max-width:720px;width:100%;padding:28px;margin-top:20px}
+.ai-title{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;letter-spacing:-0.5px;background:linear-gradient(135deg,var(--acc),var(--acc2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:4px}
+.ai-sym{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--mut);margin-bottom:16px;letter-spacing:1px}
+.ai-method{padding:9px 12px;margin-bottom:12px;font-family:'JetBrains Mono',monospace;font-size:9px;line-height:1.6}
+.ai-method.hi{background:rgba(16,185,129,.05);border:1px solid rgba(16,185,129,.2);border-left:2px solid var(--grn);color:var(--grn)}
+.ai-method.lo{background:rgba(245,158,11,.04);border:1px solid rgba(245,158,11,.2);border-left:2px solid var(--yel);color:var(--yel)}
+.ai-rec{font-family:'Syne',sans-serif;font-weight:700;font-size:16px;margin-bottom:10px}
+.ai-rec.long{color:var(--grn)}.ai-rec.short{color:var(--red)}.ai-rec.neutral{color:var(--yel)}
+.ai-reasoning{font-size:12px;line-height:1.8;color:#3d2d60;margin-bottom:14px}
+.ai-reasoning strong{color:var(--txt)}
+.ai-levels{background:var(--p2);border:1px solid var(--bdr2);margin-bottom:12px}
+.ai-lvl-row{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;border-bottom:1px solid var(--bdr)}
+.ai-lvl-row:last-child{border-bottom:none}
+.al-lbl{font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--mut);letter-spacing:.5px}
+.al-val{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:500}
+.al-val.entry{color:var(--acc3)}.al-val.tp{color:var(--grn)}.al-val.sl{color:var(--red)}.al-val.rr{color:var(--yel)}
+.ai-loading{display:flex;flex-direction:column;align-items:center;gap:14px;padding:40px}
+.ai-spinner{width:32px;height:32px;border:2px solid var(--bdr2);border-top-color:var(--acc2);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ai-ldtxt{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--mut);letter-spacing:1px;animation:blink 1s infinite}
+.ai-warn{padding:9px 12px;background:rgba(244,63,94,.05);border:1px solid rgba(244,63,94,.2);border-left:2px solid var(--red);font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--red);line-height:1.6;margin-top:12px}
+.btn-close{background:transparent;border:1px solid var(--bdr2);color:var(--mut);padding:7px 16px;font-family:'JetBrains Mono',monospace;font-size:9px;cursor:pointer;margin-top:14px;transition:all .15s;letter-spacing:1px}
+.btn-close:hover{color:var(--txt);border-color:var(--txt)}
 
-/* TradingView container */
-.tv-container {
-  height: 480px;
-  position: relative;
-  background: var(--p2);
-}
-.tv-container iframe { width:100%; height:100%; border:none; display:block; }
+.shimmer{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--mut);animation:blink 1.2s infinite}
+.footer{position:relative;z-index:1;padding:10px 24px;border-top:1px solid var(--bdr)}
+.footer-txt{font-family:'JetBrains Mono',monospace;font-size:7px;color:var(--mut);line-height:1.8;letter-spacing:.3px}
 
-/* ══ RIGHT PANEL ══ */
-.right-col { display: flex; flex-direction: column; gap: 12px; }
-
-/* Signal strip */
-.sig-card { background: var(--p1); border: 1px solid var(--bdr2); padding: 12px 14px; }
-.sig-title { font-family: 'Share Tech Mono', monospace; font-size: 8px; color: var(--mut); letter-spacing: 2px; margin-bottom: 10px; }
-.sig-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.sig-cell { background: var(--p2); border: 1px solid var(--bdr); padding: 8px 10px; }
-.sig-lbl { font-family: 'Share Tech Mono', monospace; font-size: 7px; color: var(--mut); letter-spacing: 1.5px; margin-bottom: 5px; text-transform: uppercase; }
-.sig-val { font-family: 'Orbitron', monospace; font-size: 13px; font-weight: 700; }
-.sig-sub { font-family: 'Share Tech Mono', monospace; font-size: 7px; color: var(--mut); margin-top: 2px; }
-.buy { color: var(--grn); } .sell { color: var(--red); } .none { color: var(--mut); } .neut { color: var(--yel); }
-.conf-pill {
-  display: inline-flex; align-items: center; gap: 4px;
-  padding: 3px 8px; font-family: 'Orbitron', monospace; font-size: 9px; font-weight: 700;
-}
-.conf-pill.invest { background: rgba(0,230,118,.1); border: 1px solid rgba(0,230,118,.35); color: var(--grn); }
-.conf-pill.watch { background: rgba(255,214,0,.08); border: 1px solid rgba(255,214,0,.3); color: var(--yel); }
-.conf-pill.wait { background: rgba(255,23,68,.08); border: 1px solid rgba(255,23,68,.3); color: var(--red); }
-
-/* Analysis tabs */
-.anal-card { background: var(--p1); border: 1px solid var(--bdr2); flex: 1; min-height: 0; }
-.tab-row {
-  display: flex; border-bottom: 1px solid var(--bdr);
-}
-.tab-b {
-  background: transparent; border: none; color: var(--mut);
-  padding: 8px 11px; font-family: 'Share Tech Mono', monospace; font-size: 8px; letter-spacing: 1px;
-  cursor: pointer; transition: color .15s;
-  border-bottom: 2px solid transparent; margin-bottom: -1px;
-  white-space: nowrap;
-}
-.tab-b.on { color: var(--acc); border-bottom-color: var(--acc); }
-.tab-b:hover:not(.on) { color: var(--txt); }
-.tab-body { padding: 12px 14px; overflow-y: auto; max-height: 340px; }
-.tp { display: none; } .tp.on { display: block; }
-.btxt { font-size: 11px; line-height: 1.8; color: #3a6080; font-weight: 300; }
-.btxt strong { color: var(--txt); font-weight: 500; }
-
-.ma-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 5px; margin-bottom: 8px; }
-.ma-box { background: var(--p2); border: 1px solid var(--bdr); padding: 6px 8px; }
-.ma-p { font-family: 'Share Tech Mono', monospace; font-size: 7px; color: var(--mut); letter-spacing: 1px; margin-bottom: 3px; }
-.ma-v { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--txt); }
-.ma-s { font-size: 7px; margin-top: 2px; }
-
-.fib-row { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; padding: 1px 0; }
-.fib-lbl { font-family: 'Share Tech Mono', monospace; font-size: 7px; color: var(--mut); width: 38px; }
-.fib-track { flex: 1; height: 2px; background: var(--bdr2); border-radius: 1px; }
-.fib-fill { height: 100%; border-radius: 1px; background: linear-gradient(90deg, var(--acc), var(--acc2)); transition: width .4s; }
-.fib-prc { font-family: 'Share Tech Mono', monospace; font-size: 7px; color: var(--txt); width: 65px; text-align: right; }
-.fib-cur { background: rgba(0,191,255,.07); padding: 1px 3px; }
-
-.wave-box { background: var(--p2); border: 1px solid var(--bdr); padding: 8px 10px; margin-bottom: 7px; display: flex; align-items: center; gap: 8px; }
-.wave-nm { font-family: 'Orbitron', monospace; font-weight: 700; font-size: 14px; min-width: 68px; }
-.wave-nm.bull { color: var(--grn); } .wave-nm.bear { color: var(--red); } .wave-nm.neut { color: var(--yel); }
-.wave-dt { font-family: 'Share Tech Mono', monospace; font-size: 8px; color: var(--mut); line-height: 1.5; }
-
-.macro-bear { background: rgba(255,23,68,.07); border: 1px solid rgba(255,23,68,.2); border-left: 2px solid var(--red); padding: 8px 10px; margin-bottom: 6px; }
-.macro-bull { background: rgba(0,230,118,.05); border: 1px solid rgba(0,230,118,.15); border-left: 2px solid var(--grn); padding: 8px 10px; margin-bottom: 6px; }
-.macro-neut { background: rgba(255,214,0,.05); border: 1px solid rgba(255,214,0,.12); border-left: 2px solid var(--yel); padding: 8px 10px; margin-bottom: 6px; }
-.macro-hdr { font-family: 'Share Tech Mono', monospace; font-size: 8px; letter-spacing: .5px; margin-bottom: 4px; }
-.macro-hdr.bear { color: var(--red); } .macro-hdr.bull { color: var(--grn); } .macro-hdr.neut { color: var(--yel); }
-.geo-chips { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 5px; }
-.geo-chip { background: rgba(0,191,255,.07); border: 1px solid rgba(0,191,255,.18); color: var(--acc); font-family: 'Share Tech Mono', monospace; font-size: 7px; padding: 2px 6px; }
-
-/* ══ AI MODAL ══ */
-.ai-modal {
-  display: none; position: fixed; inset: 0; z-index: 2000;
-  background: rgba(3,7,13,.97); backdrop-filter: blur(24px);
-  overflow-y: auto; padding: 24px;
-  align-items: flex-start; justify-content: center;
-}
-.ai-modal.open { display: flex; }
-.ai-box {
-  background: var(--p1); border: 1px solid var(--bdr2);
-  border-top: 2px solid var(--acc2);
-  max-width: 720px; width: 100%; padding: 28px;
-  margin-top: 20px;
-}
-.ai-title { font-family: 'Orbitron', monospace; font-weight: 900; font-size: 18px; letter-spacing: 3px; color: var(--acc2); margin-bottom: 4px; }
-.ai-sym { font-family: 'Share Tech Mono', monospace; font-size: 9px; color: var(--mut); margin-bottom: 16px; letter-spacing: 1px; }
-.ai-method { padding: 10px 12px; margin-bottom: 12px; font-family: 'Share Tech Mono', monospace; font-size: 9px; line-height: 1.6; }
-.ai-method.hi { background: rgba(0,230,118,.05); border: 1px solid rgba(0,230,118,.2); border-left: 2px solid var(--grn); color: var(--grn); }
-.ai-method.lo { background: rgba(255,214,0,.04); border: 1px solid rgba(255,214,0,.2); border-left: 2px solid var(--yel); color: var(--yel); }
-.ai-rec { font-family: 'Orbitron', monospace; font-weight: 700; font-size: 16px; letter-spacing: 1px; margin-bottom: 10px; }
-.ai-rec.long { color: var(--grn); } .ai-rec.short { color: var(--red); } .ai-rec.neutral { color: var(--yel); }
-.ai-reasoning { font-size: 12px; line-height: 1.8; color: #3a6080; margin-bottom: 14px; }
-.ai-reasoning strong { color: var(--txt); }
-.ai-levels { background: var(--p2); border: 1px solid var(--bdr2); margin-bottom: 12px; }
-.ai-lvl-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 14px; border-bottom: 1px solid var(--bdr); }
-.ai-lvl-row:last-child { border-bottom: none; }
-.al-lbl { font-family: 'Share Tech Mono', monospace; font-size: 8px; color: var(--mut); letter-spacing: 1px; }
-.al-val { font-family: 'Share Tech Mono', monospace; font-size: 14px; font-weight: 500; }
-.al-val.entry { color: var(--acc); } .al-val.tp { color: var(--grn); } .al-val.sl { color: var(--red); } .al-val.rr { color: var(--yel); }
-.ai-loading { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 40px; }
-.ai-spinner { width: 36px; height: 36px; border: 2px solid var(--bdr2); border-top-color: var(--acc2); border-radius: 50%; animation: spin .7s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-.ai-ldtxt { font-family: 'Share Tech Mono', monospace; font-size: 9px; color: var(--mut); letter-spacing: 1px; animation: blink 1s infinite; }
-@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
-.ai-warn { padding: 9px 12px; background: rgba(255,23,68,.06); border: 1px solid rgba(255,23,68,.2); border-left: 2px solid var(--red); font-family: 'Share Tech Mono', monospace; font-size: 9px; color: var(--red); line-height: 1.6; margin-top: 12px; }
-.btn-close { background: transparent; border: 1px solid var(--bdr2); color: var(--mut); padding: 7px 16px; font-family: 'Share Tech Mono', monospace; font-size: 9px; cursor: pointer; margin-top: 14px; transition: all .15s; letter-spacing: 1px; }
-.btn-close:hover { color: var(--txt); border-color: var(--txt); }
-
-/* Loading state for analysis panel */
-.shimmer { font-family: 'Share Tech Mono', monospace; font-size: 9px; color: var(--mut); animation: blink 1.2s infinite; }
-.ana-loading { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 30px 20px; }
-.ld-bar { width: 140px; height: 2px; background: var(--bdr2); overflow: hidden; border-radius: 1px; }
-.ld-fill { width: 30%; height: 100%; background: var(--acc); animation: ld 1s ease-in-out infinite alternate; border-radius: 1px; }
-@keyframes ld { from{transform:translateX(-100%)} to{transform:translateX(350%)} }
-
-/* Footer */
-.footer { position: relative; z-index: 1; padding: 12px 24px; border-top: 1px solid var(--bdr); margin-top: 6px; }
-.footer-txt { font-family: 'Share Tech Mono', monospace; font-size: 8px; color: var(--mut); line-height: 1.8; letter-spacing: .3px; }
-
-@media(max-width: 1000px) {
-  .content-wrap { grid-template-columns: 1fr; }
-  .tv-container { height: 360px; }
-  .hdr, .main, .footer { padding-left: 14px; padding-right: 14px; }
-  .inst-bar { padding: 0 14px; }
+@media(max-width:960px){
+  .content-grid{grid-template-columns:1fr}
+  .search-row{flex-direction:column}
+  .ctrl-group{flex-wrap:wrap}
+  .hdr,.search-row,.content,.footer{padding-left:14px;padding-right:14px}
+  .inst-hdr{padding:12px 14px}
 }
 </style>
 </head>
 <body>
 
-<!-- ══ HEADER ══ -->
+<!-- ── HEADER ── -->
 <header class="hdr">
-  <div class="logo"><div class="logo-dot"></div>APEX MARKETS</div>
-  <div class="hdr-mid">
-    <span class="tf-lbl">TF:</span>
-    <button class="tf-btn on" onclick="setTF('D', this)">1D</button>
-    <button class="tf-btn" onclick="setTF('60', this)">1H</button>
-    <button class="tf-btn" onclick="setTF('240', this)">4H</button>
+  <div>
+    <div class="logo">APEX MARKETS PRO</div>
+    <div class="logo-sub">UNIVERSAL INSTRUMENT TERMINAL · TRADINGVIEW REAL-TIME</div>
   </div>
   <div class="hdr-right">
-    <div class="status-bar">
-      <div class="sd ok" id="sd"></div>
-      <span class="st ok" id="st">LIVE</span>
-    </div>
-    <span class="upd" id="upd">TRADINGVIEW · REAL-TIME</span>
-    <button class="btn btn-c" onclick="reloadChart()">↺ REFRESH</button>
-    <button class="btn btn-ai" onclick="openAI()">⚡ AI SIGNAL</button>
+    <div class="s-chip"><div class="s-dot ok" id="sDot"></div><span class="s-txt ok" id="sTxt">READY</span></div>
+    <span class="upd" id="updTxt">—</span>
+    <button class="btn btn-p" onclick="reloadChart()">↺ REFRESH</button>
+    <button class="btn btn-ai" id="btnAI" onclick="openAI()" disabled>⚡ AI SIGNAL</button>
   </div>
 </header>
 
-<!-- ══ INSTRUMENT SELECTOR TABS ══ -->
-<div class="inst-bar" id="instBar">
-  <!-- Built by JS -->
+<!-- ── SEARCH ROW ── -->
+<div class="search-row">
+  <div class="search-wrap">
+    <input class="search-input" id="searchInput" type="text" autocomplete="off" spellcheck="false"
+      placeholder="Search any instrument — type a symbol or name (e.g. Gold, AAPL, Bitcoin, EURUSD, ASX 200...)" />
+    <button class="s-clear" id="sClear" onclick="clearSearch()">✕</button>
+    <div class="ac" id="ac"></div>
+  </div>
+  <div class="ctrl-group">
+    <div class="preset-wrap">
+      <select class="preset" id="presetSel" onchange="onPreset(this.value)">
+        <option value="">— Quick Select Instrument —</option>
+        <optgroup label="Our 5 Core Instruments">
+          <option value="TVC:USOIL|WTI Crude Oil|USD/bbl|2">🛢 WTI Crude Oil</option>
+          <option value="TVC:NGAS|Natural Gas|USD/MMBtu|3">⚡ Natural Gas</option>
+          <option value="FX:AUDUSD|AUD / USD|FX Rate|4">🇦🇺 AUD / USD</option>
+          <option value="TVC:GOLD|Gold|USD/oz|2">🥇 Gold</option>
+          <option value="TVC:SILVER|Silver|USD/oz|3">🥈 Silver</option>
+        </optgroup>
+        <optgroup label="Energy">
+          <option value="TVC:UKOIL|Brent Crude Oil|USD/bbl|2">Brent Crude Oil</option>
+          <option value="TVC:USOIL|Heating Oil|USD/gal|3">Heating Oil</option>
+          <option value="TVC:USOIL|RBOB Gasoline|USD/gal|3">RBOB Gasoline</option>
+        </optgroup>
+        <optgroup label="Metals">
+          <option value="TVC:COPPER|Copper|USD/lb|3">Copper</option>
+          <option value="TVC:PLATINUM|Platinum|USD/oz|2">Platinum</option>
+          <option value="TVC:PALLADIUM|Palladium|USD/oz|2">Palladium</option>
+        </optgroup>
+        <optgroup label="Forex">
+          <option value="FX:EURUSD|EUR / USD|FX Rate|4">EUR / USD</option>
+          <option value="FX:GBPUSD|GBP / USD|FX Rate|4">GBP / USD</option>
+          <option value="FX:USDJPY|USD / JPY|FX Rate|2">USD / JPY</option>
+          <option value="FX:USDCAD|USD / CAD|FX Rate|4">USD / CAD</option>
+          <option value="FX:NZDUSD|NZD / USD|FX Rate|4">NZD / USD</option>
+          <option value="FX:USDCHF|USD / CHF|FX Rate|4">USD / CHF</option>
+          <option value="FX:EURJPY|EUR / JPY|FX Rate|2">EUR / JPY</option>
+          <option value="FX:GBPJPY|GBP / JPY|FX Rate|2">GBP / JPY</option>
+        </optgroup>
+        <optgroup label="Indices">
+          <option value="INDEX:SPX|S&P 500|USD|2">S&P 500</option>
+          <option value="NASDAQ:NDX|NASDAQ 100|USD|2">NASDAQ 100</option>
+          <option value="INDEX:DJI|Dow Jones|USD|2">Dow Jones</option>
+          <option value="ASX:XJO|ASX 200|AUD|2">ASX 200</option>
+          <option value="FOREXCOM:UKXGBP|FTSE 100|GBP|2">FTSE 100</option>
+          <option value="TVC:NI225|Nikkei 225|JPY|0">Nikkei 225</option>
+          <option value="XETR:DAX|DAX 40|EUR|2">DAX 40</option>
+          <option value="TVC:HSI|Hang Seng|HKD|0">Hang Seng</option>
+        </optgroup>
+        <optgroup label="Crypto">
+          <option value="BINANCE:BTCUSDT|Bitcoin|USD|2">Bitcoin (BTC)</option>
+          <option value="BINANCE:ETHUSDT|Ethereum|USD|2">Ethereum (ETH)</option>
+          <option value="BINANCE:SOLUSDT|Solana|USD|2">Solana (SOL)</option>
+          <option value="BINANCE:XRPUSDT|XRP|USD|4">XRP</option>
+        </optgroup>
+        <optgroup label="US Stocks">
+          <option value="NASDAQ:AAPL|Apple|USD|2">Apple (AAPL)</option>
+          <option value="NASDAQ:NVDA|NVIDIA|USD|2">NVIDIA (NVDA)</option>
+          <option value="NASDAQ:MSFT|Microsoft|USD|2">Microsoft (MSFT)</option>
+          <option value="NASDAQ:TSLA|Tesla|USD|2">Tesla (TSLA)</option>
+          <option value="NASDAQ:AMZN|Amazon|USD|2">Amazon (AMZN)</option>
+          <option value="NYSE:BRK.A|Berkshire Hathaway|USD|0">Berkshire Hathaway</option>
+        </optgroup>
+        <optgroup label="ASX Stocks">
+          <option value="ASX:BHP|BHP Group|AUD|2">BHP Group</option>
+          <option value="ASX:CBA|Commonwealth Bank|AUD|2">Commonwealth Bank</option>
+          <option value="ASX:RIO|Rio Tinto|AUD|2">Rio Tinto</option>
+          <option value="ASX:ANZ|ANZ Bank|AUD|2">ANZ Bank</option>
+          <option value="ASX:CSL|CSL Limited|AUD|2">CSL Limited</option>
+        </optgroup>
+      </select>
+      <span class="preset-arr">▾</span>
+    </div>
+    <div class="tf-grp">
+      <button class="tf-b on" onclick="setTF('D',this)">1D</button>
+      <button class="tf-b" onclick="setTF('60',this)">1H</button>
+      <button class="tf-b" onclick="setTF('240',this)">4H</button>
+      <button class="tf-b" onclick="setTF('W',this)">1W</button>
+    </div>
+  </div>
 </div>
 
-<!-- ══ MAIN ══ -->
-<main class="main">
-  <div class="content-wrap">
+<!-- ── INSTRUMENT DISPLAY HEADER ── -->
+<div class="inst-hdr" id="instHdr">
+  <div>
+    <div class="inst-name-big" id="instNameBig">—</div>
+    <div class="inst-meta-sm" id="instMetaSm">—</div>
+  </div>
+  <div class="price-mega">
+    <span class="price-big" id="priceBig">LIVE ON CHART ▲</span>
+    <div class="price-chg-sm" id="priceChgSm" style="color:var(--mut)">Price displayed on the TradingView chart above</div>
+  </div>
+</div>
 
-    <!-- LEFT: TradingView Chart -->
+<!-- ── EMPTY STATE ── -->
+<div class="empty" id="emptyState">
+  <div class="empty-title">Select any instrument to begin</div>
+  <div class="empty-sub">
+    Use the search box for any Yahoo Finance / TradingView symbol,<br>
+    or choose from the quick-select dropdown. Supports everything:<br>
+    Stocks · ETFs · Forex · Commodities · Crypto · Indices · Bonds
+  </div>
+  <div class="empty-instruments">
+    <button class="quick-btn" onclick="loadPreset('TVC:USOIL|WTI Crude Oil|USD/bbl|2')">WTI Oil</button>
+    <button class="quick-btn" onclick="loadPreset('TVC:NGAS|Natural Gas|USD/MMBtu|3')">Natural Gas</button>
+    <button class="quick-btn" onclick="loadPreset('FX:AUDUSD|AUD / USD|FX Rate|4')">AUD/USD</button>
+    <button class="quick-btn" onclick="loadPreset('TVC:GOLD|Gold|USD/oz|2')">Gold</button>
+    <button class="quick-btn" onclick="loadPreset('TVC:SILVER|Silver|USD/oz|3')">Silver</button>
+    <button class="quick-btn" onclick="loadPreset('INDEX:SPX|S&P 500|USD|2')">S&P 500</button>
+    <button class="quick-btn" onclick="loadPreset('ASX:XJO|ASX 200|AUD|2')">ASX 200</button>
+    <button class="quick-btn" onclick="loadPreset('BINANCE:BTCUSDT|Bitcoin|USD|2')">Bitcoin</button>
+  </div>
+</div>
+
+<!-- ── CONTENT ── -->
+<div class="content" id="mainContent">
+  <div class="content-grid">
     <div class="chart-panel">
-      <div class="chart-hdr">
+      <div class="chart-top">
         <div>
-          <div class="chart-title" id="chartTitle">WTI CRUDE OIL</div>
-          <div class="chart-meta" id="chartMeta">TVC:USOIL · USD/bbl · TRADINGVIEW LIVE DATA</div>
+          <div class="chart-sym-name" id="chartSymName">—</div>
+          <div class="chart-sym-sub" id="chartSymSub">—</div>
         </div>
-        <div class="chart-info">
-          <div class="chart-price" id="chartPrice">LIVE CHART</div>
-          <div class="chart-chg" id="chartChg" style="color:var(--mut)">Price shown on chart</div>
+        <div class="chart-legend">
+          <span class="leg"><div class="leg-line" style="background:#a855f7"></div>MA</span>
+          <span class="leg"><div class="leg-line" style="background:#10b981;width:8px;height:8px;border-radius:50%"></div>UP</span>
+          <span class="leg"><div class="leg-line" style="background:#f43f5e;width:8px;height:8px;border-radius:50%"></div>DN</span>
         </div>
       </div>
-      <!-- TradingView chart — pure iframe, works on Netlify/any host, no JS widget needed -->
-      <div class="tv-container" id="tvContainer">
-        <iframe id="tv_iframe" src=""
+      <div class="tv-wrap" id="tvWrap">
+        <iframe id="tv_iframe_pro" src=""
           allowtransparency="true" scrolling="no" allowfullscreen
           style="width:100%;height:100%;border:none;display:block;">
         </iframe>
       </div>
     </div>
 
-    <!-- RIGHT: Signals + Analysis -->
     <div class="right-col">
-
       <div class="sig-card">
-        <div class="sig-title">TECHNICAL SIGNALS — ALGORITHMIC ANALYSIS</div>
+        <div class="sig-title">TECHNICAL SIGNALS</div>
         <div class="sig-grid">
-          <div class="sig-cell">
-            <div class="sig-lbl">CANDLE SIGNAL</div>
-            <div id="sSig"><div class="shimmer">CALCULATING...</div></div>
-          </div>
-          <div class="sig-cell">
-            <div class="sig-lbl">RSI (14)</div>
-            <div id="sRsi"><div class="shimmer">CALCULATING...</div></div>
-          </div>
-          <div class="sig-cell">
-            <div class="sig-lbl">TREND (MA)</div>
-            <div id="sTrend"><div class="shimmer">CALCULATING...</div></div>
-          </div>
-          <div class="sig-cell">
-            <div class="sig-lbl">CONFIDENCE</div>
-            <div id="sConf"><div class="shimmer">CALCULATING...</div></div>
-          </div>
+          <div class="sig-cell"><div class="sig-lbl">CANDLE SIGNAL</div><div id="sSig"><span class="shimmer">—</span></div></div>
+          <div class="sig-cell"><div class="sig-lbl">RSI 14</div><div id="sRsi"><span class="shimmer">—</span></div></div>
+          <div class="sig-cell"><div class="sig-lbl">TREND (MA20)</div><div id="sTrend"><span class="shimmer">—</span></div></div>
+          <div class="sig-cell"><div class="sig-lbl">CONFIDENCE</div><div id="sConf"><span class="shimmer">—</span></div></div>
         </div>
       </div>
-
       <div class="anal-card">
         <div class="tab-row">
           <button class="tab-b on" onclick="setTab('summary',this)">SUMMARY</button>
@@ -384,181 +368,330 @@ body::before {
           <button class="tab-b" onclick="setTab('macro',this)">MACRO</button>
         </div>
         <div class="tab-body">
-          <div id="tp_summary" class="tp on"><div class="ana-loading"><div class="ld-bar"><div class="ld-fill"></div></div><div class="shimmer">GENERATING ANALYSIS...</div></div></div>
-          <div id="tp_mafib" class="tp"><div class="shimmer">Loading...</div></div>
-          <div id="tp_wave" class="tp"><div class="shimmer">Loading...</div></div>
-          <div id="tp_macro" class="tp"><div class="shimmer">Loading...</div></div>
+          <div id="tp_summary" class="tp on"><span class="shimmer">Select an instrument to begin analysis.</span></div>
+          <div id="tp_mafib" class="tp"><span class="shimmer">—</span></div>
+          <div id="tp_wave" class="tp"><span class="shimmer">—</span></div>
+          <div id="tp_macro" class="tp"><span class="shimmer">—</span></div>
         </div>
       </div>
-
     </div>
   </div>
-</main>
+</div>
 
-<!-- ══ AI MODAL ══ -->
+<!-- ── AI MODAL ── -->
 <div class="ai-modal" id="aiModal">
   <div class="ai-box">
     <div class="ai-title">⚡ AI TRADE INTELLIGENCE</div>
     <div class="ai-sym" id="aiSym">—</div>
-    <div id="aiBody">
-      <div class="ai-loading"><div class="ai-spinner"></div><div class="ai-ldtxt">ANALYSING MARKET CONDITIONS...</div></div>
-    </div>
+    <div id="aiBody"><div class="ai-loading"><div class="ai-spinner"></div><div class="ai-ldtxt">ANALYSING...</div></div></div>
     <button class="btn-close" onclick="closeAI()">✕ CLOSE</button>
   </div>
 </div>
 
 <div class="footer">
-  <div class="footer-txt">⚠ RISK DISCLOSURE — For informational and educational purposes only. Not financial advice. All signals are algorithmically generated. Trading involves substantial risk of loss. Chart data delivered live via TradingView (official embed). Technical analysis is illustrative only. Always apply independent research and consult a licensed financial adviser before placing any trade.</div>
+  <div class="footer-txt">⚠ RISK DISCLOSURE — For informational and educational purposes only. Not financial advice. All signals are algorithmically generated. Trading involves substantial risk of loss. Chart data delivered live via TradingView official embed widget. Technical signal analysis is illustrative only. Always apply independent research and consult a licensed financial adviser.</div>
 </div>
 
 <script>
 'use strict';
 
-// ══════════════════════════════════════════════════════════════
-// INSTRUMENTS — TradingView symbols + analysis data
-// ══════════════════════════════════════════════════════════════
-const INSTRUMENTS = [
-  {
-    id: 'wti',
-    name: 'WTI CRUDE OIL',
-    tvSym: 'TVC:USOIL',
-    yahooSym: 'CL=F',
-    unit: 'USD/bbl',
-    dec: 2,
-    refPrice: 67.00,   // fallback reference price if live fetch fails
-    vol: 1.8,    // typical daily ATR
-    geo: ['OPEC+ Supply Policy','Middle East Risk Premium','USD Strength','China Demand','EIA Inventory Data'],
-    macro: 'WTI is a geopolitically sensitive energy benchmark. OPEC+ production discipline, Middle East conflict risk premium, US dollar strength, and Chinese industrial demand are the dominant price drivers. EIA weekly crude inventory data creates binary short-term volatility events.',
-    macroFactors: [
-      {text:'OPEC+ maintaining production cuts — supportive of price floor', s:'bull'},
-      {text:'Middle East tensions elevated — geopolitical risk premium', s:'bull'},
-      {text:'China economic slowdown risk — demand headwind', s:'bear'},
-      {text:'Rising US shale production offsetting OPEC discipline', s:'bear'},
-      {text:'USD strength broadly pressuring commodity prices', s:'bear'},
-    ]
-  },
-  {
-    id: 'natgas',
-    name: 'NATURAL GAS',
-    tvSym: 'TVC:NGAS',
-    yahooSym: 'NG=F',
-    unit: 'USD/MMBtu',
-    dec: 3,
-    refPrice: 3.80,
-    vol: 0.08,
-    geo: ['US EIA Storage Data','LNG Export Flows','European Storage','Seasonal Demand','Weather Forecasts'],
-    macro: 'Natural Gas is dominated by seasonality, storage levels, and weather forecasts. European LNG import demand following the Ukraine conflict and expanding US export capacity are key structural drivers.',
-    macroFactors: [
-      {text:'European LNG import demand structurally elevated post-Ukraine', s:'bull'},
-      {text:'US storage levels above 5-year average — bearish near-term', s:'bear'},
-      {text:'Mild weather forecasts reducing heating/cooling demand', s:'bear'},
-      {text:'Expanding US LNG export capacity driving structural demand', s:'bull'},
-      {text:'High US shale production growth capping upside', s:'bear'},
-    ]
-  },
-  {
-    id: 'audusd',
-    name: 'AUD / USD',
-    tvSym: 'FX:AUDUSD',
-    yahooSym: 'AUDUSD=X',
-    unit: 'FX Rate',
-    dec: 4,
-    refPrice: 0.6280,
-    vol: 0.004,
-    geo: ['RBA Rate Policy','China PMI Data','Iron Ore Prices','Rate Differential','Global Risk Appetite'],
-    macro: 'AUD is a commodity and risk-linked currency. China GDP growth and iron ore export revenue are the primary structural drivers. RBA-Fed interest rate differential and global risk sentiment drive shorter-term moves.',
-    macroFactors: [
-      {text:'RBA holding rates — narrowing differential vs Fed supportive of AUD', s:'bull'},
-      {text:'China PMI contraction — major headwind for AUD', s:'bear'},
-      {text:'Iron ore prices declining on weak Chinese steel demand', s:'bear'},
-      {text:'Global risk-off sentiment dragging commodity currencies lower', s:'bear'},
-      {text:'Australian labour market resilient — RBA less dovish than peers', s:'bull'},
-    ]
-  },
-  {
-    id: 'gold',
-    name: 'GOLD',
-    tvSym: 'TVC:GOLD',
-    yahooSym: 'GC=F',
-    unit: 'USD/oz',
-    dec: 2,
-    refPrice: 3050.00,
-    vol: 25,
-    geo: ['US Real Yields','DXY Dollar Index','Central Bank Buying','Fed Policy Path','Geopolitical Safe-Haven'],
-    macro: 'Gold inversely tracks US real yields and the dollar. Central bank de-dollarisation buying provides a structural demand floor. Geopolitical risk events produce asymmetric upside spikes.',
-    macroFactors: [
-      {text:'Central bank buying at record pace — structural demand support', s:'bull'},
-      {text:'Geopolitical risk premium elevated — strong safe-haven bid', s:'bull'},
-      {text:'US real yields declining as Fed pivot approaches', s:'bull'},
-      {text:'USD strength headwind — inverse DXY correlation', s:'bear'},
-      {text:'De-dollarisation accelerating among EM central banks', s:'bull'},
-    ]
-  },
-  {
-    id: 'silver',
-    name: 'SILVER',
-    tvSym: 'TVC:SILVER',
-    yahooSym: 'SI=F',
-    unit: 'USD/oz',
-    dec: 3,
-    refPrice: 33.50,
-    vol: 0.6,
-    geo: ['Solar PV Manufacturing','EV Battery Demand','Industrial PMI','Gold/Silver Ratio','Spec Positioning'],
-    macro: 'Silver occupies a dual role as monetary metal and critical industrial input. Green energy transition (solar panels, EV batteries) is structurally bullish. Gold/Silver ratio remains historically elevated.',
-    macroFactors: [
-      {text:'Solar panel manufacturing demand growing 20%+ YoY — structurally bullish', s:'bull'},
-      {text:'Gold/Silver ratio ~90x — historically elevated, implies relative undervaluation', s:'bull'},
-      {text:'Industrial production slowdown — demand headwind', s:'bear'},
-      {text:'EV battery sector accelerating silver industrial demand', s:'bull'},
-      {text:'Speculative futures positioning heavily net-long — crowded trade risk', s:'bear'},
-    ]
-  }
-];
-
-// ══════════════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════
 // STATE
-// ══════════════════════════════════════════════════════════════
-let currentInst = INSTRUMENTS[0];
+// ══════════════════════════════════════════════════
+let currentSym = null;    // TradingView symbol e.g. "TVC:USOIL"
+let currentName = null;
+let currentUnit = null;
+let currentDec = 2;
 let currentTF = 'D';
-let analysisData = {};
+let analysisCache = null;
+let searchTimer = null;
+let acItems = [];
+let acFocusIdx = -1;
 
-// ══════════════════════════════════════════════════════════════
-// SYNTHETIC TECHNICAL ANALYSIS
-// (Generates realistic signals based on configured price characteristics)
-// In production, replace with live price data from your broker API or
-// a subscribed data service
-// ══════════════════════════════════════════════════════════════
-async function generateAnalysis(inst) {
-  // ── Fetch REAL price and OHLCV data from Yahoo Finance ──
-  // Yahoo Finance works from browsers (CORS allowed) — this is a price quote, not history
+// ══════════════════════════════════════════════════
+// SEARCH AUTOCOMPLETE
+// Uses TradingView's public symbol search — no API key, works from browser
+// ══════════════════════════════════════════════════
+const searchInput = document.getElementById('searchInput');
+const acDiv = document.getElementById('ac');
+
+searchInput.addEventListener('input', () => {
+  const q = searchInput.value.trim();
+  document.getElementById('sClear').className = q ? 's-clear vis' : 's-clear';
+  clearTimeout(searchTimer);
+  if (q.length < 1) { closeAC(); return; }
+  searchTimer = setTimeout(() => doSearch(q), 300);
+});
+
+searchInput.addEventListener('keydown', e => {
+  if (!acDiv.classList.contains('open')) {
+    if (e.key === 'Enter' && searchInput.value.trim()) {
+      // Try loading as TradingView symbol directly
+      const q = searchInput.value.trim().toUpperCase();
+      loadInstrument(q, q, 'N/A', 2);
+    }
+    return;
+  }
+  if (e.key === 'ArrowDown') { e.preventDefault(); moveFocus(1); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); moveFocus(-1); }
+  else if (e.key === 'Enter') { e.preventDefault(); if (acFocusIdx >= 0 && acItems[acFocusIdx]) selectAC(acItems[acFocusIdx]); }
+  else if (e.key === 'Escape') closeAC();
+});
+
+document.addEventListener('click', e => { if (!e.target.closest('.search-wrap')) closeAC(); });
+
+function moveFocus(dir) {
+  const items = acDiv.querySelectorAll('.ac-item');
+  items.forEach(i => i.classList.remove('foc'));
+  acFocusIdx = Math.max(0, Math.min(items.length - 1, acFocusIdx + dir));
+  items[acFocusIdx]?.classList.add('foc');
+  items[acFocusIdx]?.scrollIntoView({ block: 'nearest' });
+}
+
+async function doSearch(q) {
+  acFocusIdx = -1; acItems = [];
+  acDiv.innerHTML = '<div class="ac-ld">SEARCHING...</div>';
+  acDiv.classList.add('open');
+
+  // Try Yahoo Finance search first (works from browsers)
+  try {
+    const url = `https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(q)}&newsCount=0&quotesCount=8&enableFuzzyQuery=false`;
+    const r = await fetch(url, { signal: AbortSignal.timeout(5000), cache: 'no-store' });
+    if (!r.ok) throw new Error();
+    const json = await r.json();
+    const quotes = json?.quotes ?? [];
+    if (quotes.length > 0) {
+      acItems = quotes.map(q => ({
+        sym: q.symbol,
+        tvSym: q.symbol, // Yahoo symbols often work in TradingView too
+        name: q.shortname || q.longname || q.symbol,
+        type: q.typeDisp || q.quoteType || '',
+        exchange: q.exchDisp || ''
+      }));
+      renderAC();
+      return;
+    }
+  } catch(e) {}
+
+  // Fallback: TradingView symbol search
+  try {
+    const url = `https://symbol-search.tradingview.com/symbol_search/v3/?text=${encodeURIComponent(q)}&hl=1&exchange=&lang=en&search_type=undefined&domain=production&sort_by_country=US`;
+    const r = await fetch(url, { signal: AbortSignal.timeout(5000), cache: 'no-store' });
+    if (!r.ok) throw new Error();
+    const json = await r.json();
+    const symbols = json?.symbols ?? [];
+    if (symbols.length > 0) {
+      acItems = symbols.slice(0, 8).map(s => ({
+        sym: s.symbol,
+        tvSym: s.exchange ? `${s.exchange}:${s.symbol}` : s.symbol,
+        name: s.description || s.symbol,
+        type: s.type || '',
+        exchange: s.exchange || ''
+      }));
+      renderAC();
+      return;
+    }
+  } catch(e) {}
+
+  acDiv.innerHTML = `<div class="ac-mt">No results. Try entering the exact symbol (e.g. NASDAQ:AAPL, TVC:GOLD, FX:EURUSD) and press Enter to load directly.</div>`;
+}
+
+function renderAC() {
+  acDiv.innerHTML = acItems.map((item, i) => `
+    <div class="ac-item" data-idx="${i}" onclick="selectAC(acItems[${i}])">
+      <span class="ac-sym">${item.sym}</span>
+      <span class="ac-name">${item.name}</span>
+      <span class="ac-type">${item.type}${item.exchange?' · '+item.exchange:''}</span>
+    </div>`).join('');
+}
+
+function selectAC(item) {
+  if (!item) return;
+  closeAC();
+  searchInput.value = `${item.sym} — ${item.name}`;
+  document.getElementById('sClear').className = 's-clear vis';
+  document.getElementById('presetSel').value = '';
+  // Use TradingView symbol format
+  loadInstrument(item.tvSym || item.sym, item.name, item.type || 'N/A', 2);
+}
+
+function closeAC() { acDiv.classList.remove('open'); acDiv.innerHTML = ''; }
+
+function clearSearch() {
+  searchInput.value = '';
+  document.getElementById('sClear').className = 's-clear';
+  closeAC();
+  searchInput.focus();
+}
+
+// ══════════════════════════════════════════════════
+// PRESET / QUICK SELECT
+// ══════════════════════════════════════════════════
+function onPreset(val) {
+  if (!val) return;
+  loadPreset(val);
+  document.getElementById('presetSel').value = '';
+}
+
+function loadPreset(val) {
+  const parts = val.split('|');
+  if (parts.length < 4) return;
+  const [tvSym, name, unit, dec] = parts;
+  searchInput.value = `${tvSym.split(':').pop()} — ${name}`;
+  document.getElementById('sClear').className = 's-clear vis';
+  loadInstrument(tvSym, name, unit, parseInt(dec));
+}
+
+// ══════════════════════════════════════════════════
+// LOAD INSTRUMENT (creates TradingView widget)
+// ══════════════════════════════════════════════════
+async function loadInstrument(tvSym, name, unit, dec) {
+  currentSym = tvSym;
+  currentName = name;
+  currentUnit = unit;
+  currentDec = dec;
+
+  // Show layout
+  document.getElementById('emptyState').style.display = 'none';
+  document.getElementById('mainContent').style.display = 'block';
+  document.getElementById('instHdr').style.display = 'flex';
+
+  // Update headers
+  document.getElementById('instNameBig').textContent = name;
+  document.getElementById('instMetaSm').textContent = `${tvSym} · ${unit} · TRADINGVIEW REAL-TIME DATA`;
+  document.getElementById('chartSymName').textContent = name;
+  document.getElementById('chartSymSub').textContent = `${tvSym} · ${unit} · ${currentTF==='D'?'DAILY':currentTF==='60'?'1-HOUR':currentTF==='240'?'4-HOUR':'WEEKLY'} · REAL-TIME`;
+
+  // Status
+  setStatus('busy', 'LOADING');
+  document.getElementById('updTxt').textContent = new Date().toLocaleTimeString('en-AU');
+  document.getElementById('btnAI').disabled = true;
+
+  // Create TradingView widget
+  createWidget(tvSym);
+
+  // Generate analysis (async - fetches real prices from Yahoo Finance)
+  await buildAnalysisPanel(name, unit, dec, tvSym);
+
+  document.getElementById('btnAI').disabled = false;
+  setStatus(analysisCache?.dataSource === 'live' ? 'ok' : 'busy', analysisCache?.dataSource === 'live' ? 'LIVE' : 'REFERENCE');
+}
+
+// ══════════════════════════════════════════════════
+// TRADINGVIEW WIDGET
+// ══════════════════════════════════════════════════
+function createWidget(sym) {
+  const iframe = document.getElementById('tv_iframe_pro');
+  if (!iframe) return;
+
+  // TradingView widgetembed iframe — works on Netlify, Vercel, GitHub Pages, any host
+  const encoded = encodeURIComponent(sym);
+  const studies = encodeURIComponent('MASimple@tv-basicstudies') + '%7C' +
+                  encodeURIComponent('RSI@tv-basicstudies') + '%7C' +
+                  encodeURIComponent('MACD@tv-basicstudies');
+
+  const url = 'https://www.tradingview.com/widgetembed/?' +
+    'frameElementId=tv_iframe_pro' +
+    '&symbol=' + encoded +
+    '&interval=' + currentTF +
+    '&hidesidetoolbar=0' +
+    '&hidetoptoolbar=0' +
+    '&symboledit=0' +
+    '&saveimage=1' +
+    '&toolbarbg=0a0714' +
+    '&studies=' + studies +
+    '&theme=dark' +
+    '&style=1' +
+    '&timezone=Australia%2FSydney' +
+    '&withdateranges=1' +
+    '&showpopupbutton=1' +
+    '&allow_symbol_change=0' +
+    '&locale=en';
+
+  iframe.src = url;
+}
+
+// ══════════════════════════════════════════════════
+// ANALYSIS (synthetic TA, consistent per symbol)
+// ══════════════════════════════════════════════════
+function genSeed(str) { return str.split('').reduce((a,c) => a + c.charCodeAt(0), 0); }
+function rng(s) { const x = Math.sin(s) * 10000; return x - Math.floor(x); }
+
+async function buildAnalysisPanel(name, unit, dec, sym) {
+  // ── Map TradingView symbol to Yahoo Finance symbol for price fetch ──
+  const tvToYahoo = {
+    'TVC:USOIL': 'CL=F',    'TVC:NGAS': 'NG=F',     'FX:AUDUSD': 'AUDUSD=X',
+    'TVC:GOLD': 'GC=F',     'TVC:SILVER': 'SI=F',    'TVC:UKOIL': 'BZ=F',
+    'TVC:COPPER': 'HG=F',   'TVC:PLATINUM': 'PL=F',  'TVC:PALLADIUM': 'PA=F',
+    'FX:EURUSD': 'EURUSD=X','FX:GBPUSD': 'GBPUSD=X', 'FX:USDJPY': 'JPY=X',
+    'FX:USDCAD': 'CAD=X',   'FX:NZDUSD': 'NZDUSD=X', 'FX:USDCHF': 'CHF=X',
+    'FX:EURJPY': 'EURJPY=X','FX:GBPJPY': 'GBPJPY=X',
+    'INDEX:SPX': '^GSPC',   'INDEX:DJI': '^DJI',     'NASDAQ:NDX': '^NDX',
+    'ASX:XJO': '^AXJO',     'TVC:UKX': '^FTSE',      'TVC:NI225': '^N225',
+    'XETR:DAX': '^GDAXI',   'TVC:HSI': '^HSI',
+    'BINANCE:BTCUSDT': 'BTC-USD', 'BINANCE:ETHUSDT': 'ETH-USD',
+    'BINANCE:SOLUSDT': 'SOL-USD', 'BINANCE:XRPUSDT': 'XRP-USD',
+    'NASDAQ:AAPL': 'AAPL',  'NASDAQ:NVDA': 'NVDA',   'NASDAQ:MSFT': 'MSFT',
+    'NASDAQ:TSLA': 'TSLA',  'NASDAQ:AMZN': 'AMZN',   'NYSE:BRK.A': 'BRK-A',
+    'ASX:BHP': 'BHP.AX',    'ASX:CBA': 'CBA.AX',     'ASX:RIO': 'RIO.AX',
+    'ASX:ANZ': 'ANZ.AX',    'ASX:CSL': 'CSL.AX',
+  };
+
+  // Fallback reference prices (Mar 2026 approximate) — only used if Yahoo fetch fails
+  const refPrices = {
+    'CL=F': 67.00,  'NG=F': 3.80,   'AUDUSD=X': 0.6280, 'GC=F': 3050.00, 'SI=F': 33.50,
+    'BZ=F': 72.00,  'HG=F': 4.60,   'PL=F': 980.00,     'PA=F': 1020.00,
+    'EURUSD=X': 1.0850, 'GBPUSD=X': 1.2650, 'JPY=X': 150.50, 'CAD=X': 1.3650,
+    'NZDUSD=X': 0.5950, 'CHF=X': 0.8850, 'EURJPY=X': 163.50, 'GBPJPY=X': 190.50,
+    '^GSPC': 5450.00, '^DJI': 40500.00, '^NDX': 19200.00, '^AXJO': 8200.00,
+    '^FTSE': 8350.00, '^N225': 37500.00, '^GDAXI': 22000.00, '^HSI': 22500.00,
+    'BTC-USD': 87000.00, 'ETH-USD': 2100.00, 'SOL-USD': 145.00, 'XRP-USD': 0.62,
+    'AAPL': 220.00, 'NVDA': 880.00, 'MSFT': 410.00, 'TSLA': 260.00, 'AMZN': 220.00,
+    'BRK-A': 720000.00, 'BHP.AX': 42.00, 'CBA.AX': 158.00, 'RIO.AX': 115.00,
+    'ANZ.AX': 29.00, 'CSL.AX': 295.00,
+  };
+
+  const yahooSym = tvToYahoo[sym];
   let candles = [];
   let livePrice = null;
   let dataSource = 'live';
 
-  // fetchLivePrice: JSONP → fetch → Frankfurter (FX) → reference
-  // fxFrom/fxTo only set for AUD/USD via Frankfurter fallback
-  const fxFrom = inst.yahooSym === 'AUDUSD=X' ? 'AUD' : null;
-  const fxTo   = inst.yahooSym === 'AUDUSD=X' ? 'USD' : null;
-  const priceResult = await fetchLivePrice(inst.yahooSym, fxFrom, fxTo, inst.refPrice, inst.vol);
-  candles = priceResult.candles;
-  livePrice = priceResult.price;
-  dataSource = priceResult.source;
+  // ── Fetch live price via multi-layer fallback ──
+  // JSONP → Yahoo fetch → Frankfurter (for FX) → reference price
+  const refPrice = refPrices[yahooSym] ?? 100;
+  const instVol = refPrice * 0.012; // Approximate ATR as % of price
 
-  if (!candles || candles.length < 5) {
-    candles = buildRefCandles(livePrice ?? inst.refPrice, inst.vol, 60);
-    if (!livePrice) livePrice = inst.refPrice;
+  // Frankfurter FX fallback map
+  const fxFrankfurter = {
+    'AUDUSD=X': ['AUD','USD'], 'EURUSD=X': ['EUR','USD'], 'GBPUSD=X': ['GBP','USD'],
+    'JPY=X': ['USD','JPY'],    'CAD=X': ['USD','CAD'],    'NZDUSD=X': ['NZD','USD'],
+    'CHF=X': ['USD','CHF'],    'EURJPY=X': ['EUR','JPY'], 'GBPJPY=X': ['GBP','JPY'],
+  };
+  const ffx = yahooSym ? (fxFrankfurter[yahooSym] || [null,null]) : [null,null];
+
+  if (yahooSym) {
+    const priceResult = await fetchLivePrice(yahooSym, ffx[0], ffx[1], refPrice, instVol);
+    candles = priceResult.candles;
+    livePrice = priceResult.price;
+    dataSource = priceResult.source;
+  } else {
+    // No Yahoo mapping — use reference price
+    livePrice = refPrice;
+    candles = buildRefCandles(refPrice, instVol, 60);
+    dataSource = 'reference';
+    console.warn(`No Yahoo mapping for ${sym}`);
   }
 
-  // ── Run full TA on REAL data ──
-  const closes = candles.map(c => c.close);
+  // ── Run full TA on real/reference data ──
+  const closes = candles.map(c=>c.close);
   const r = calcRSI(closes);
-  const ma20 = calcSMA(closes, Math.min(20, closes.length));
-  const ma50 = calcSMA(closes, Math.min(50, closes.length));
-  const ma200 = calcSMA(closes, Math.min(200, closes.length));
-  const ema12 = calcEMA(closes, Math.min(12, closes.length));
-  const ema26 = calcEMA(closes, Math.min(26, closes.length));
-  const macdLine = ema12 && ema26 ? ema12 - ema26 : null;
-  const at = calcATR(candles) ?? inst.vol;
+  const ma20 = calcSMA(closes, Math.min(20,closes.length));
+  const ma50 = calcSMA(closes, Math.min(50,closes.length));
+  const ma200 = calcSMA(closes, Math.min(200,closes.length));
+  const e12 = calcEMA(closes, Math.min(12,closes.length));
+  const e26 = calcEMA(closes, Math.min(26,closes.length));
+  const mc = e12 && e26 ? e12 - e26 : null;
+  const at = calcATR(candles) ?? livePrice * 0.01;
   const pattern = detectPattern(candles);
   const fib = calcFib(candles);
   const wave = elliottWave(closes);
@@ -574,19 +707,73 @@ async function generateAnalysis(inst) {
     else if (ma20 < ma50 && cur < ma20) score += 12;
     else score += 3;
   }
-  if (at && cur > 0 && (at / cur) * 100 > 0.5) score += 5;
   score = Math.max(15, Math.min(95, score));
-  const conf = score >= 80 ? { label:'INVEST', cls:'invest', pct:score, icon:'●' }
-              : score >= 55 ? { label:'WATCH',  cls:'watch',  pct:score, icon:'◐' }
-              :               { label:'WAIT',   cls:'wait',   pct:score, icon:'○' };
+  const conf = score >= 80 ? { label:'INVEST',cls:'invest',pct:score,icon:'●' }
+              : score >= 55 ? { label:'WATCH', cls:'watch', pct:score,icon:'◐' }
+              :               { label:'WAIT',  cls:'wait',  pct:score,icon:'○' };
 
-  return {
-    cur, r, rLbl, ma20, ma50, ma200, macdLine, at, pattern, fib, wave, conf, trend, candles, dataSource,
-    bullMacro: inst.macroFactors.filter(f=>f.s==='bull').length,
-    bearMacro: inst.macroFactors.filter(f=>f.s==='bear').length
-  };
+  const macro = getKnownMacro(sym);
+  const bullMacro = macro.factors.filter(f=>f.s==='bull').length;
+  const bearMacro = macro.factors.filter(f=>f.s==='bear').length;
+
+  // Cache for AI signal
+  analysisCache = { name, unit, dec, sym, cur, r, rLbl, ma20, ma50, ma200, mc, at, pattern, fib, wave, conf, trend, macro, bullMacro, bearMacro, candles, dataSource, yahooSym };
+
+  // ── Update signal UI ──
+  const sCls = pattern.signal==='BUY'?'buy':pattern.signal==='SELL'?'sell':'none';
+  document.getElementById('sSig').innerHTML = `<div class="sig-val ${sCls}">${pattern.signal}</div><div class="sig-sub">${pattern.name}</div>`;
+  const rCls = r>70?'sell':r<30?'buy':'neut';
+  document.getElementById('sRsi').innerHTML = `<div class="sig-val ${rCls}">${r.toFixed(1)}</div><div class="sig-sub">${rLbl}</div>`;
+  const tCls = trend.includes('ABOVE')?'buy':'sell';
+  document.getElementById('sTrend').innerHTML = `<div class="sig-val ${tCls}" style="font-size:10px">${trend}</div><div class="sig-sub">POSITION</div>`;
+  document.getElementById('sConf').innerHTML = `<span class="c-pill ${conf.cls}">${conf.icon} ${conf.label}</span><div class="sig-sub" style="margin-top:3px">${conf.pct}%</div>`;
+
+  // Update price display
+  document.getElementById('priceBig').textContent = cur.toFixed(dec);
+  document.getElementById('priceBig').className = 'price-big';
+  const srcLabel = dataSource === 'live'
+    ? `● LIVE · Yahoo Finance · ${yahooSym ?? sym}`
+    : `⚠ REFERENCE PRICE · Live fetch unavailable`;
+  document.getElementById('priceChgSm').textContent = srcLabel;
+  document.getElementById('priceChgSm').style.color = dataSource === 'live' ? 'var(--grn)' : 'var(--yel)';
+
+  // ── Populate analysis tabs ──
+  const macroOverall = bullMacro > bearMacro ? 'bullish' : bullMacro < bearMacro ? 'bearish' : 'mixed';
+  document.getElementById('tp_summary').innerHTML = `<div class="btxt">
+    <strong>Price:</strong> ${cur.toFixed(dec)} ${unit} ${dataSource === 'reference' ? '<span style="color:var(--yel)">(reference — live data unavailable)</span>' : '<span style="color:var(--grn)">(live)</span>'}<br><br>
+    <strong>Technical Posture:</strong> ${name} is ${trend.toLowerCase()}. RSI at ${r.toFixed(0)} (${rLbl}). 
+    ${pattern.signal!=='NONE' ? `Candlestick: <strong>${pattern.name}</strong>.` : 'No clear candlestick pattern.'} 
+    ${wave.label} Elliott Wave. MACD: ${mc?(mc>0?'bullish':'bearish'):'neutral'}.<br><br>
+    <strong>Macro:</strong> ${macroOverall.charAt(0).toUpperCase()+macroOverall.slice(1)} — ${bullMacro} bullish vs ${bearMacro} bearish macro factors.
+    ${macro.desc.slice(0,160)}...<br><br>
+    <strong>Key Fib:</strong> Support ${fib.r618.toFixed(dec)} (61.8%) · Resistance ${fib.r382.toFixed(dec)} (38.2%)
+  </div>`;
+
+  const sigMa = v => v&&!isNaN(v) ? (cur>v ? `<span style="color:var(--grn);font-size:7px">▲ ABOVE</span>` : `<span style="color:var(--red);font-size:7px">▼ BELOW</span>`) : '';
+  document.getElementById('tp_mafib').innerHTML = `
+    <div class="ma-row">
+      <div class="ma-box"><div class="ma-p">SMA 20</div><div class="ma-v">${ma20?.toFixed(dec)??'N/A'}</div><div class="ma-s">${sigMa(ma20)}</div></div>
+      <div class="ma-box"><div class="ma-p">SMA 50</div><div class="ma-v">${ma50?.toFixed(dec)??'N/A'}</div><div class="ma-s">${sigMa(ma50)}</div></div>
+      <div class="ma-box"><div class="ma-p">SMA 200</div><div class="ma-v">${ma200?.toFixed(dec)??'N/A'}</div><div class="ma-s">${sigMa(ma200)}</div></div>
+    </div>
+    <div class="ma-p" style="margin-bottom:5px">FIBONACCI RETRACEMENT</div>
+    ${[['0%',fib.r0],['23.6%',fib.r236],['38.2%',fib.r382],['50%',fib.r500],['61.8%',fib.r618],['78.6%',fib.r786],['100%',fib.r1]].map(([lbl,v])=>{
+      const pct = fib.hi===fib.lo?0:((v-fib.lo)/(fib.hi-fib.lo))*100;
+      const iC = Math.abs(v-cur)<(fib.hi-fib.lo)*.03;
+      return `<div class="fib-row ${iC?'fib-cur':''}"><span class="fib-lbl">${lbl}</span><div class="fib-track"><div class="fib-fill" style="width:${pct}%"></div></div><span class="fib-prc">${v.toFixed(dec)}${iC?' ◄':''}</span></div>`;
+    }).join('')}`;
+
+  const wCls = wave.cls==='bull'?'bull':wave.cls==='bear'?'bear':'neut';
+  const wDesc = wave.cls==='bull' ? 'Impulse structure — 38.2–61.8% Fib pullbacks are high-probability entry zones.' : wave.cls==='bear' ? 'Corrective/bearish — await completion before counter-trend entries.' : 'Consolidation phase — await volume breakout confirmation.';
+  document.getElementById('tp_wave').innerHTML = `<div class="wave-box"><div class="wave-nm ${wCls}">${wave.wave}</div><div class="wave-dt"><strong style="color:var(--txt)">${wave.label}</strong><br>${wDesc.slice(0,80)}...</div></div><div class="btxt">${wDesc}<br><br><strong>Levels:</strong> R ${fib.r236.toFixed(dec)} / ${fib.r382.toFixed(dec)} · S ${fib.r618.toFixed(dec)} / ${fib.r786.toFixed(dec)}</div>`;
+
+  const bullF = macro.factors.filter(f=>f.s==='bull'), bearF = macro.factors.filter(f=>f.s==='bear');
+  const ov = bullF.length>bearF.length?'bull':bullF.length<bearF.length?'bear':'neut';
+  const ovLbl = ov==='bull'?'🟢 MACRO ENVIRONMENT: FAVOURABLE (BULLISH)':ov==='bear'?'🔴 MACRO ENVIRONMENT: UNFAVOURABLE (BEARISH)':'🟡 MACRO ENVIRONMENT: MIXED / NEUTRAL';
+  document.getElementById('tp_macro').innerHTML = `<div class="macro-${ov}" style="margin-bottom:7px"><div class="macro-hdr ${ov}">${ovLbl}</div><div class="btxt" style="font-size:10px">${macro.desc}</div></div>${bearF.length?`<div class="macro-bear"><div class="macro-hdr bear">▼ UNFAVOURABLE FACTORS</div>${bearF.map(f=>`<div class="btxt" style="font-size:10px;margin-top:2px">• ${f.text}</div>`).join('')}</div>`:''  }${bullF.length?`<div class="macro-bull"><div class="macro-hdr bull">▲ FAVOURABLE FACTORS</div>${bullF.map(f=>`<div class="btxt" style="font-size:10px;margin-top:2px">• ${f.text}</div>`).join('')}</div>`:''}<div style="margin-top:5px"><div class="sig-lbl" style="margin-bottom:3px">KEY DRIVERS</div><div class="geo-chips">${macro.geo.map(g=>`<span class="geo-chip">${g}</span>`).join('')}</div></div>`;
 }
 
+// TA functions
 
 // ══════════════════════════════════════════════════════════════════
 // MULTI-LAYER PRICE FETCHER — works on Netlify, any host, no proxy
@@ -721,355 +908,81 @@ async function fetchLivePrice(yahooSym, fxFrom, fxTo, refPrice, vol) {
   return { price:refPrice, candles:buildRefCandles(refPrice,vol,60), source:'reference' };
 }
 
-// ── TA functions ──
-function calcSMA(arr, n) {
-  if (!arr || arr.length < n) return null;
-  return arr.slice(-n).reduce((a,b) => a+b, 0) / n;
-}
-function calcEMA(arr, n) {
-  if (!arr || arr.length < n) return null;
-  const k = 2/(n+1);
-  let e = arr.slice(0,n).reduce((a,b)=>a+b,0)/n;
-  for (let i=n; i<arr.length; i++) e = arr[i]*k + e*(1-k);
-  return e;
-}
-function calcRSI(closes, n=14) {
-  if (!closes || closes.length < n+1) return 50;
-  let g=0, l=0;
-  for (let i=1; i<=n; i++) { const d=closes[i]-closes[i-1]; d>0?g+=d:l-=d; }
-  let ag=g/n, al=l/n;
-  for (let i=n+1; i<closes.length; i++) {
-    const d=closes[i]-closes[i-1];
-    ag=(ag*(n-1)+Math.max(d,0))/n; al=(al*(n-1)+Math.max(-d,0))/n;
-  }
-  return al===0 ? 100 : 100-100/(1+ag/al);
-}
-function calcATR(candles, n=14) {
-  if (!candles || candles.length < n+1) return null;
-  const trs = [];
-  for (let i=1; i<candles.length; i++) {
-    trs.push(Math.max(
-      candles[i].high - candles[i].low,
-      Math.abs(candles[i].high - candles[i-1].close),
-      Math.abs(candles[i].low  - candles[i-1].close)
-    ));
-  }
-  return trs.slice(-n).reduce((a,b)=>a+b,0)/n;
-}
-function detectPattern(candles) {
-  if (candles.length < 3) return {signal:'NONE', name:'Insufficient Data'};
-  const c=candles[candles.length-1], p=candles[candles.length-2], p2=candles[candles.length-3];
-  const bC=Math.abs(c.close-c.open), rC=c.high-c.low;
-  const bP=Math.abs(p.close-p.open), rP=p.high-p.low;
-  const lw=Math.min(c.open,c.close)-c.low, uw=c.high-Math.max(c.open,c.close);
-  if (rC>0&&bC<rC*.1) return {signal:'NONE',name:'Doji — Indecision'};
-  if (lw>bC*2&&uw<bC*.5&&c.close>c.open) return {signal:'BUY',name:'Hammer — Bullish Reversal'};
-  if (uw>bC*2&&lw<bC*.5&&c.close<c.open) return {signal:'SELL',name:'Shooting Star — Bearish'};
-  if (p.close<p.open&&c.close>c.open&&c.open<p.close&&c.close>p.open&&bC>bP) return {signal:'BUY',name:'Bullish Engulfing'};
-  if (p.close>p.open&&c.close<c.open&&c.open>p.close&&c.close<p.open&&bC>bP) return {signal:'SELL',name:'Bearish Engulfing'};
-  if (p2.close<p2.open&&rP>0&&bP<rP*.3&&c.close>c.open&&c.close>(p2.open+p2.close)/2) return {signal:'BUY',name:'Morning Star'};
-  if (p2.close>p2.open&&rP>0&&bP<rP*.3&&c.close<c.open&&c.close<(p2.open+p2.close)/2) return {signal:'SELL',name:'Evening Star'};
-  if (c.close>c.open&&rC>0&&bC>rC*.75) return {signal:'BUY',name:'Bull Marubozu'};
-  if (c.close<c.open&&rC>0&&bC>rC*.75) return {signal:'SELL',name:'Bear Marubozu'};
-  return {signal:'NONE',name:'No Clear Signal'};
-}
-function calcFib(candles) {
-  const hi=Math.max(...candles.map(c=>c.high)), lo=Math.min(...candles.map(c=>c.low)), d=hi-lo;
-  return {hi,lo,r0:hi,r236:hi-d*.236,r382:hi-d*.382,r500:hi-d*.5,r618:hi-d*.618,r786:hi-d*.786,r1:lo};
-}
-function elliottWave(closes) {
-  if (!closes||closes.length<20) return {wave:'?',label:'Insufficient',cls:'neut'};
-  const a=closes.slice(-20,-10),b=closes.slice(-10);
-  const aH=Math.max(...a),aL=Math.min(...a),bH=Math.max(...b),bL=Math.min(...b),cur=closes[closes.length-1];
-  const r=calcRSI(closes);
-  if(bH>aH&&bL>aL&&cur>(bH+bL)/2) return r>65?{wave:'Wave 3',label:'Strong Impulse — Bullish',cls:'bull'}:{wave:'Wave 1/3',label:'Early Impulse — Bullish',cls:'bull'};
-  if(bH>aH&&cur<bH*.97) return {wave:'Wave 4',label:'Corrective Pullback',cls:'neut'};
-  if(bL<aL&&cur<(bH+bL)/2) return r<35?{wave:'Wave C',label:'Bear Correction Climax',cls:'bear'}:{wave:'Wave A/C',label:'Corrective Decline',cls:'bear'};
-  return {wave:'Wave B/2',label:'Counter-trend Move',cls:'neut'};
-}
+function calcSMA(a,n){if(!a||a.length<n)return null;return a.slice(-n).reduce((x,y)=>x+y,0)/n}
+function calcEMA(a,n){if(!a||a.length<n)return null;const k=2/(n+1);let e=a.slice(0,n).reduce((x,y)=>x+y,0)/n;for(let i=n;i<a.length;i++)e=a[i]*k+e*(1-k);return e}
+function calcRSI(a,n=14){if(!a||a.length<n+1)return 50;let g=0,l=0;for(let i=1;i<=n;i++){const d=a[i]-a[i-1];d>0?g+=d:l-=d}let ag=g/n,al=l/n;for(let i=n+1;i<a.length;i++){const d=a[i]-a[i-1];ag=(ag*(n-1)+Math.max(d,0))/n;al=(al*(n-1)+Math.max(-d,0))/n}return al===0?100:100-100/(1+ag/al)}
+function calcATR(c,n=14){if(!c||c.length<n+1)return null;const t=[];for(let i=1;i<c.length;i++)t.push(Math.max(c[i].high-c[i].low,Math.abs(c[i].high-c[i-1].close),Math.abs(c[i].low-c[i-1].close)));return t.slice(-n).reduce((a,b)=>a+b,0)/n}
+function detectPattern(c){if(c.length<3)return{signal:'NONE',name:'Insufficient Data'};const cu=c[c.length-1],p=c[c.length-2],p2=c[c.length-3];const bC=Math.abs(cu.close-cu.open),rC=cu.high-cu.low,bP=Math.abs(p.close-p.open),rP=p.high-p.low;const lw=Math.min(cu.open,cu.close)-cu.low,uw=cu.high-Math.max(cu.open,cu.close);if(rC>0&&bC<rC*.1)return{signal:'NONE',name:'Doji — Indecision'};if(lw>bC*2&&uw<bC*.5&&cu.close>cu.open)return{signal:'BUY',name:'Hammer — Bullish Reversal'};if(uw>bC*2&&lw<bC*.5&&cu.close<cu.open)return{signal:'SELL',name:'Shooting Star'};if(p.close<p.open&&cu.close>cu.open&&cu.open<p.close&&cu.close>p.open&&bC>bP)return{signal:'BUY',name:'Bullish Engulfing'};if(p.close>p.open&&cu.close<cu.open&&cu.open>p.close&&cu.close<p.open&&bC>bP)return{signal:'SELL',name:'Bearish Engulfing'};if(p2.close<p2.open&&rP>0&&bP<rP*.3&&cu.close>cu.open&&cu.close>(p2.open+p2.close)/2)return{signal:'BUY',name:'Morning Star'};if(p2.close>p2.open&&rP>0&&bP<rP*.3&&cu.close<cu.open&&cu.close<(p2.open+p2.close)/2)return{signal:'SELL',name:'Evening Star'};if(cu.close>cu.open&&rC>0&&bC>rC*.75)return{signal:'BUY',name:'Bull Marubozu'};if(cu.close<cu.open&&rC>0&&bC>rC*.75)return{signal:'SELL',name:'Bear Marubozu'};return{signal:'NONE',name:'No Clear Signal'}}
+function calcFib(c){const hi=Math.max(...c.map(x=>x.high)),lo=Math.min(...c.map(x=>x.low)),d=hi-lo;return{hi,lo,r0:hi,r236:hi-d*.236,r382:hi-d*.382,r500:hi-d*.5,r618:hi-d*.618,r786:hi-d*.786,r1:lo}}
+function elliottWave(cl){if(!cl||cl.length<20)return{wave:'?',label:'Insufficient',cls:'neut'};const a=cl.slice(-20,-10),b=cl.slice(-10),aH=Math.max(...a),aL=Math.min(...a),bH=Math.max(...b),bL=Math.min(...b),cur=cl[cl.length-1],r=calcRSI(cl);if(bH>aH&&bL>aL&&cur>(bH+bL)/2)return r>65?{wave:'Wave 3',label:'Strong Impulse — Bullish',cls:'bull'}:{wave:'Wave 1/3',label:'Early Impulse — Bullish',cls:'bull'};if(bH>aH&&cur<bH*.97)return{wave:'Wave 4',label:'Corrective Pullback',cls:'neut'};if(bL<aL&&cur<(bH+bL)/2)return r<35?{wave:'Wave C',label:'Bear Correction Climax',cls:'bear'}:{wave:'Wave A/C',label:'Corrective Decline',cls:'bear'};return{wave:'Wave B/2',label:'Counter-trend Move',cls:'neut'}}
 
-// ══════════════════════════════════════════════════════════════
-// TRADINGVIEW WIDGET
-// ══════════════════════════════════════════════════════════════
-function createTVWidget(inst, tf) {
-  const iframe = document.getElementById('tv_iframe');
-  if (!iframe) return;
-
-  // Build TradingView widgetembed URL — works on ALL hosting including Netlify
-  // This is TradingView's official iframe embed URL format
-  const sym = encodeURIComponent(inst.tvSym);
-  const studies = encodeURIComponent('MASimple@tv-basicstudies') + '%7C' +
-                  encodeURIComponent('RSI@tv-basicstudies') + '%7C' +
-                  encodeURIComponent('MACD@tv-basicstudies');
-
-  const url = 'https://www.tradingview.com/widgetembed/?' +
-    'frameElementId=tv_iframe' +
-    '&symbol=' + sym +
-    '&interval=' + tf +
-    '&hidesidetoolbar=0' +
-    '&hidetoptoolbar=0' +
-    '&symboledit=0' +
-    '&saveimage=1' +
-    '&toolbarbg=060e1a' +
-    '&studies=' + studies +
-    '&theme=dark' +
-    '&style=1' +
-    '&timezone=Australia%2FSydney' +
-    '&withdateranges=1' +
-    '&showpopupbutton=1' +
-    '&allow_symbol_change=0' +
-    '&locale=en';
-
-  iframe.src = url;
-}
-
-// ══════════════════════════════════════════════════════════════
-// POPULATE UI
-// ══════════════════════════════════════════════════════════════
-function buildInstBar() {
-  const bar = document.getElementById('instBar');
-  bar.innerHTML = '';
-  INSTRUMENTS.forEach(inst => {
-    const div = document.createElement('div');
-    div.className = 'inst-tab' + (inst.id === currentInst.id ? ' on' : '');
-    div.id = `tab_${inst.id}`;
-    div.onclick = () => selectInst(inst);
-    div.innerHTML = `
-      <span class="inst-tab-name">${inst.name.split(' ').slice(0,2).join(' ')}</span>
-      <span class="inst-tab-price" id="tp_${inst.id}">—</span>
-    `;
-    bar.appendChild(div);
-  });
-}
-
-async function selectInst(inst) {
-  currentInst = inst;
-  document.querySelectorAll('.inst-tab').forEach(t => t.classList.remove('on'));
-  const tab = document.getElementById(`tab_${inst.id}`);
-  if (tab) tab.classList.add('on');
-
-  // Update header
-  document.getElementById('chartTitle').textContent = inst.name;
-  document.getElementById('chartMeta').textContent = `${inst.tvSym} · ${inst.unit} · TRADINGVIEW LIVE DATA`;
-  document.getElementById('chartPrice').textContent = 'LIVE CHART';
-  document.getElementById('chartChg').textContent = a.dataSource === 'live' 
-    ? 'Price from Yahoo Finance · chart from TradingView' 
-    : '⚠ Reference price (live fetch unavailable) · chart from TradingView';
-  document.getElementById('chartChg').style.color = a.dataSource === 'live' ? 'var(--grn)' : 'var(--yel)';
-  document.getElementById('chartChg').textContent = 'Price displayed on chart above';
-  document.getElementById('chartChg').style.color = 'var(--mut)';
-
-  // Rebuild chart
-  createTVWidget(inst, currentTF);
-
-  // Rebuild analysis (async - fetches real prices)
-  await buildAnalysis(inst);
-}
-
-async function buildAnalysis(inst) {
-  const a = await generateAnalysis(inst);
-  analysisData[inst.id] = a;
-  const dec = inst.dec;
-  const cur = a.cur;
-
-  // Signals
-  const sigEl = document.getElementById('sSig');
-  const sCls = a.pattern.signal==='BUY'?'buy':a.pattern.signal==='SELL'?'sell':'none';
-  sigEl.innerHTML = `<div class="sig-val ${sCls}">${a.pattern.signal}</div><div class="sig-sub">${a.pattern.name}</div>`;
-
-  const rsiEl = document.getElementById('sRsi');
-  const rCls = a.r>70?'sell':a.r<30?'buy':'neut';
-  rsiEl.innerHTML = `<div class="sig-val ${rCls}">${a.r.toFixed(1)}</div><div class="sig-sub">${a.rLbl}</div>`;
-
-  const trendEl = document.getElementById('sTrend');
-  const tCls = a.trend.includes('ABOVE')?'buy':'sell';
-  trendEl.innerHTML = `<div class="sig-val ${tCls}" style="font-size:10px">${a.trend}</div><div class="sig-sub">MA20 POSITION</div>`;
-
-  const confEl = document.getElementById('sConf');
-  confEl.innerHTML = `<span class="conf-pill ${a.conf.cls}">${a.conf.icon} ${a.conf.label}</span><div class="sig-sub" style="margin-top:3px">${a.conf.pct}% SCORE</div>`;
-
-  // Summary tab
-  const overall_macro = a.bullMacro > a.bearMacro ? 'bullish' : a.bullMacro < a.bearMacro ? 'bearish' : 'mixed';
-  document.getElementById('tp_summary').innerHTML = `
-    <div class="btxt">
-      <strong>Technical Posture:</strong> ${inst.name} is ${a.trend.toLowerCase()}. RSI at ${a.r.toFixed(0)} (${a.rLbl}). 
-      ${a.pattern.signal!=='NONE' ? `Candlestick pattern: <strong>${a.pattern.name}</strong>.` : 'No clear candlestick pattern.'} 
-      ${a.wave.label} Elliott Wave structure identified. MACD is ${a.macdLine ? (a.macdLine>0?'bullish':'bearish') : 'neutral'}.<br><br>
-      <strong>Macro Environment:</strong> ${overall_macro.charAt(0).toUpperCase()+overall_macro.slice(1)} — ${a.bullMacro} bullish vs ${a.bearMacro} bearish macro factors identified. 
-      ${inst.macro.slice(0,180)}...<br><br>
-      <strong>Key Fibonacci levels:</strong> Support ${a.fib.r618.toFixed(dec)} (61.8%) · Resistance ${a.fib.r382.toFixed(dec)} (38.2%)
-    </div>`;
-
-  // MA/Fib tab
-  const sigMa = (v, label) => {
-    if (!v || isNaN(v)) return '';
-    const cls = cur > v ? 'color:var(--grn)' : 'color:var(--red)';
-    return `<span style="${cls};font-size:7px">${cur > v ? '▲ ABOVE' : '▼ BELOW'}</span>`;
+// Macro data for known symbols
+function getKnownMacro(sym) {
+  const known = {
+    'TVC:USOIL':{geo:['OPEC+ Supply','Middle East Risk','USD Strength','China Demand','EIA Data'],desc:'WTI is driven by OPEC+ production discipline, Middle East geopolitical risk, USD strength, and Chinese industrial demand. EIA inventory data creates weekly binary events.',factors:[{text:'OPEC+ maintaining production cuts — price floor support',s:'bull'},{text:'Middle East tensions — geopolitical risk premium elevated',s:'bull'},{text:'China slowdown risk — demand headwind',s:'bear'},{text:'Rising US shale production capping upside',s:'bear'},{text:'USD strength pressuring commodity prices broadly',s:'bear'}]},
+    'TVC:NGAS':{geo:['EIA Storage','LNG Exports','European Storage','Seasonal Demand','Weather'],desc:'Natural Gas is dominated by seasonality, US storage, weather, and LNG export flows. European demand post-Ukraine adds structural support.',factors:[{text:'European LNG demand structurally elevated post-Ukraine',s:'bull'},{text:'US storage above 5-year average — bearish pressure',s:'bear'},{text:'Mild weather forecast reducing demand',s:'bear'},{text:'Expanding US LNG export capacity — structural demand',s:'bull'},{text:'High US shale production growth capping prices',s:'bear'}]},
+    'FX:AUDUSD':{geo:['RBA Policy','China PMI','Iron Ore','Rate Differential','Risk Appetite'],desc:'AUD is driven by China economic health, iron ore prices, and RBA-Fed rate differential. Risk-off periods pressure the currency.',factors:[{text:'RBA holding rates — supportive of AUD relative to peers',s:'bull'},{text:'China PMI contraction — major AUD headwind',s:'bear'},{text:'Iron ore prices declining on weak steel demand',s:'bear'},{text:'Global risk-off dragging commodity currencies lower',s:'bear'},{text:'Resilient Australian labour market — RBA less dovish',s:'bull'}]},
+    'TVC:GOLD':{geo:['US Real Yields','DXY Index','Central Bank Buying','Fed Policy','Safe-Haven'],desc:'Gold inversely tracks US real yields and the dollar. Central bank de-dollarisation provides structural support. Geopolitical events produce asymmetric upside.',factors:[{text:'Central bank buying at record pace — structural support',s:'bull'},{text:'Geopolitical risk premium elevated — safe-haven bid',s:'bull'},{text:'US real yields declining as Fed pivot approaches',s:'bull'},{text:'USD strength headwind — inverse DXY correlation',s:'bear'},{text:'De-dollarisation accelerating among EM central banks',s:'bull'}]},
+    'TVC:SILVER':{geo:['Solar PV Demand','EV Batteries','Industrial PMI','Gold/Silver Ratio','Spec Positioning'],desc:'Silver combines safe-haven and industrial demand. Green energy transition is structurally bullish. Gold/Silver ratio historically elevated.',factors:[{text:'Solar manufacturing demand growing 20%+ YoY — bullish',s:'bull'},{text:'Gold/Silver ratio ~90x — historically elevated',s:'bull'},{text:'Industrial production slowdown — demand headwind',s:'bear'},{text:'EV battery sector accelerating silver demand',s:'bull'},{text:'Heavy speculative net-long positioning — crowded trade',s:'bear'}]},
   };
-  document.getElementById('tp_mafib').innerHTML = `
-    <div class="ma-row">
-      <div class="ma-box"><div class="ma-p">SMA 20</div><div class="ma-v">${a.ma20?.toFixed(dec)??'N/A'}</div><div class="ma-s">${sigMa(a.ma20)}</div></div>
-      <div class="ma-box"><div class="ma-p">SMA 50</div><div class="ma-v">${a.ma50?.toFixed(dec)??'N/A'}</div><div class="ma-s">${sigMa(a.ma50)}</div></div>
-      <div class="ma-box"><div class="ma-p">SMA 200</div><div class="ma-v">${a.ma200?.toFixed(dec)??'N/A'}</div><div class="ma-s">${sigMa(a.ma200)}</div></div>
-    </div>
-    <div class="sig-lbl" style="margin-bottom:5px">FIBONACCI RETRACEMENT (RECENT RANGE)</div>
-    ${[['0%',a.fib.r0],['23.6%',a.fib.r236],['38.2%',a.fib.r382],['50%',a.fib.r500],['61.8%',a.fib.r618],['78.6%',a.fib.r786],['100%',a.fib.r1]].map(([lbl,val])=>{
-      const pct = a.fib.hi===a.fib.lo?0:((val-a.fib.lo)/(a.fib.hi-a.fib.lo))*100;
-      const isCur = Math.abs(val-cur)<(a.fib.hi-a.fib.lo)*.03;
-      return `<div class="fib-row ${isCur?'fib-cur':''}"><span class="fib-lbl">${lbl}</span><div class="fib-track"><div class="fib-fill" style="width:${pct}%"></div></div><span class="fib-prc">${val.toFixed(dec)}${isCur?' ◄':''}</span></div>`;
-    }).join('')}`;
-
-  // Wave tab
-  const wCls = a.wave.cls==='bull'?'bull':a.wave.cls==='bear'?'bear':'neut';
-  const wDesc = a.wave.cls==='bull'
-    ? 'Impulse structure detected. Pullbacks to 38.2–61.8% Fibonacci retracement are high-probability entry zones within the primary trend. Risk: invalidated if price closes below Wave 2 low.'
-    : a.wave.cls==='bear'
-    ? 'Corrective or bearish impulse structure. Exercise caution with longs — await wave completion confirmed by RSI divergence before considering counter-trend entries.'
-    : 'Consolidation or counter-trend phase. Monitor for volume expansion and MA crossover to confirm next directional impulse. Avoid premature directional bias.';
-  document.getElementById('tp_wave').innerHTML = `
-    <div class="wave-box"><div class="wave-nm ${wCls}">${a.wave.wave}</div><div class="wave-dt"><strong style="color:var(--txt)">${a.wave.label}</strong><br>${wDesc.slice(0,80)}...</div></div>
-    <div class="btxt">${wDesc}<br><br><strong>Key levels:</strong> Resistance ${a.fib.r236.toFixed(dec)} / ${a.fib.r382.toFixed(dec)} &nbsp;|&nbsp; Support ${a.fib.r618.toFixed(dec)} / ${a.fib.r786.toFixed(dec)}</div>`;
-
-  // Macro tab
-  const bullF = inst.macroFactors.filter(f=>f.s==='bull');
-  const bearF = inst.macroFactors.filter(f=>f.s==='bear');
-  const overall = bullF.length > bearF.length ? 'bull' : bullF.length < bearF.length ? 'bear' : 'neut';
-  const overallLbl = overall==='bull'?'🟢 MACRO ENVIRONMENT: FAVOURABLE (BULLISH)':overall==='bear'?'🔴 MACRO ENVIRONMENT: UNFAVOURABLE (BEARISH)':'🟡 MACRO ENVIRONMENT: MIXED / NEUTRAL';
-  document.getElementById('tp_macro').innerHTML = `
-    <div class="macro-${overall}" style="margin-bottom:8px">
-      <div class="macro-hdr ${overall}">${overallLbl}</div>
-      <div class="btxt" style="font-size:10px">${inst.macro}</div>
-    </div>
-    ${bearF.length ? `<div class="macro-bear"><div class="macro-hdr bear">▼ UNFAVOURABLE / BEARISH FACTORS</div>${bearF.map(f=>`<div class="btxt" style="font-size:10px;margin-top:3px">• ${f.text}</div>`).join('')}</div>` : ''}
-    ${bullF.length ? `<div class="macro-bull"><div class="macro-hdr bull">▲ FAVOURABLE / BULLISH FACTORS</div>${bullF.map(f=>`<div class="btxt" style="font-size:10px;margin-top:3px">• ${f.text}</div>`).join('')}</div>` : ''}
-    <div style="margin-top:6px"><div class="sig-lbl" style="margin-bottom:4px">KEY MACRO DRIVERS</div><div class="geo-chips">${inst.geo.map(g=>`<span class="geo-chip">${g}</span>`).join('')}</div></div>`;
+  return known[sym] ?? {geo:['Market Fundamentals','Economic Data','Central Bank Policy','Sector Trends','Risk Sentiment'],desc:'This instrument\'s performance is driven by sector-specific fundamentals, broader market risk sentiment, and relevant economic data releases.',factors:[{text:'Monitor sector-specific catalysts and earnings data',s:'neut'},{text:'Central bank policy direction is a key macro driver',s:'neut'},{text:'Technical price action is the primary signal source',s:'neut'}]};
 }
 
-// ══════════════════════════════════════════════════════════════
-// AI TRADE SIGNAL
-// ══════════════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════
+// AI SIGNAL
+// ══════════════════════════════════════════════════
 async function openAI() {
+  if (!analysisCache) { document.getElementById('aiBody').innerHTML = '<div class="ai-loading"><div class="ai-spinner"></div><div class="ai-ldtxt">Loading price data first...</div></div>'; return; }
   const modal = document.getElementById('aiModal');
   const body = document.getElementById('aiBody');
   modal.classList.add('open');
-  document.getElementById('aiSym').textContent = `${currentInst.name} · ${currentInst.tvSym} · ${currentInst.unit}`;
+  document.getElementById('aiSym').textContent = `${currentName} · ${currentSym} · ${currentUnit}`;
   body.innerHTML = '<div class="ai-loading"><div class="ai-spinner"></div><div class="ai-ldtxt">ANALYSING MARKET CONDITIONS...</div></div>';
+  await new Promise(r => setTimeout(r, 700));
 
-  await new Promise(r => setTimeout(r, 800));
-
-  const a = analysisData[currentInst.id];
-  if (!a) {
-    body.innerHTML = `<div class="ai-reasoning" style="color:var(--yel)">⚠ Price data still loading. Please wait a moment for the live price to load, then try again.</div>`;
-    return;
-  });
-  const dec = currentInst.dec;
-  const cur = a.cur;
-  const at = a.at ?? cur * 0.012;
-  const lowConf = a.conf.pct < 50;
-
-  // Determine bias
-  let bias = 'NEUTRAL', reasoning = '';
+  const {cur,r,rLbl,at,pattern,fib,wave,conf,trend,bullMacro,bearMacro,mc} = analysisCache;
+  const dec = currentDec;
+  const atVal = at ?? cur * 0.012;
+  const lowConf = conf.pct < 50;
+  let bias='NEUTRAL', reasoning='';
 
   if (lowConf) {
-    const maDir = a.trend.includes('ABOVE') ? 1 : -1;
-    const cDir = a.pattern.signal==='BUY' ? 1 : a.pattern.signal==='SELL' ? -1 : 0;
-    const tot = maDir + cDir;
-    if (tot >= 2) { bias='LONG'; reasoning=`Moving Average trend is bullish (${a.trend}) and candlestick pattern confirms (${a.pattern.name}).`; }
-    else if (tot <= -2) { bias='SHORT'; reasoning=`Moving Average trend is bearish (${a.trend}) and candlestick pattern confirms (${a.pattern.name}).`; }
-    else { bias='NEUTRAL'; reasoning=`Moving Average and candlestick signals are conflicting — no high-conviction entry available.`; }
+    const maDir=trend.includes('ABOVE')?1:-1, cDir=pattern.signal==='BUY'?1:pattern.signal==='SELL'?-1:0;
+    const tot=maDir+cDir;
+    if(tot>=2){bias='LONG';reasoning=`MA trend bullish (${trend}) + candle confirms (${pattern.name}).`;}
+    else if(tot<=-2){bias='SHORT';reasoning=`MA trend bearish (${trend}) + candle confirms (${pattern.name}).`;}
+    else{bias='NEUTRAL';reasoning='MA and candle signals conflict — no high-conviction setup.';}
   } else {
-    const macDir = a.bullMacro > a.bearMacro ? 1 : a.bullMacro < a.bearMacro ? -1 : 0;
-    const maDir = a.trend.includes('ABOVE') ? 1 : -1;
-    const cDir = a.pattern.signal==='BUY' ? 1 : a.pattern.signal==='SELL' ? -1 : 0;
-    const wDir = a.wave.cls==='bull' ? 1 : a.wave.cls==='bear' ? -1 : 0;
-    const rDir = a.r < 35 ? 1 : a.r > 65 ? -1 : 0;
-    const mcDir = a.macdLine ? (a.macdLine > 0 ? 1 : -1) : 0;
-    const tot = macDir + maDir*2 + cDir*2 + wDir + rDir + mcDir;
-    if (tot >= 2) bias='LONG';
-    else if (tot <= -2) bias='SHORT';
-    else bias='NEUTRAL';
-    reasoning = `Composite analysis: MA (${a.trend}), Candle (${a.pattern.signal}: ${a.pattern.name}), Elliott Wave (${a.wave.label}), RSI (${a.r.toFixed(0)} — ${a.rLbl}), MACD (${a.macdLine?(a.macdLine>0?'bullish':'bearish'):'neutral'}), Macro (${a.bullMacro} bullish / ${a.bearMacro} bearish factors).`;
+    const macDir=bullMacro>bearMacro?1:bullMacro<bearMacro?-1:0;
+    const maDir=trend.includes('ABOVE')?1:-1, cDir=pattern.signal==='BUY'?1:pattern.signal==='SELL'?-1:0;
+    const wDir=wave.cls==='bull'?1:wave.cls==='bear'?-1:0;
+    const rDir=r<35?1:r>65?-1:0, mcDir=mc?(mc>0?1:-1):0;
+    const tot=macDir+maDir*2+cDir*2+wDir+rDir+mcDir;
+    if(tot>=2)bias='LONG'; else if(tot<=-2)bias='SHORT'; else bias='NEUTRAL';
+    reasoning=`Composite: MA (${trend}), Candle (${pattern.signal}: ${pattern.name}), Elliott (${wave.label}), RSI ${r.toFixed(0)} (${rLbl}), MACD ${mc?(mc>0?'bullish':'bearish'):'neutral'}, Macro ${bullMacro} bull/${bearMacro} bear.`;
   }
 
-  const methHtml = `<div class="ai-method ${lowConf?'lo':'hi'}">${lowConf
-    ? `⚠ CONFIDENCE ${a.conf.pct}% — BELOW 50%: Recommendation based ONLY on Moving Average trend + candlestick pattern. Elliott Wave, macro, RSI, and MACD excluded from recommendation.`
-    : `✓ CONFIDENCE ${a.conf.pct}% — ABOVE 50%: Full composite analysis applied — Moving Averages, candlestick patterns, Elliott Wave, RSI, MACD, macro economic environment, and geopolitical factors.`}</div>`;
+  const meth=`<div class="ai-method ${lowConf?'lo':'hi'}">${lowConf?`⚠ CONFIDENCE ${conf.pct}% — BELOW 50%: MA + candlestick signals only. Elliott Wave, macro, RSI and MACD excluded.`:`✓ CONFIDENCE ${conf.pct}% — ABOVE 50%: Full analysis — MA, candles, Elliott Wave, RSI, MACD, macro and geopolitical factors.`}</div>`;
 
-  if (bias === 'NEUTRAL') {
-    body.innerHTML = `${methHtml}<div class="ai-rec neutral">⚡ NO TRADE — WAIT FOR CLEARER SIGNAL</div><div class="ai-reasoning">${reasoning}<br><br>Conflicting signals prevent a high-conviction entry. Monitor Fibonacci support at <strong>${a.fib.r618.toFixed(dec)}</strong> and resistance at <strong>${a.fib.r382.toFixed(dec)}</strong> for a decisive break with volume confirmation.</div><div class="ai-warn">⚠ NOT FINANCIAL ADVICE — Algorithmic signal for educational purposes only.</div>`;
+  if(bias==='NEUTRAL'){
+    body.innerHTML=`${meth}<div class="ai-rec neutral">⚡ NO TRADE — WAIT FOR CLARITY</div><div class="ai-reasoning">${reasoning}<br><br>Monitor Fib support <strong>${fib.r618.toFixed(dec)}</strong> and resistance <strong>${fib.r382.toFixed(dec)}</strong> for breakout confirmation.</div><div class="ai-warn">⚠ NOT FINANCIAL ADVICE — Algorithmic signal for educational purposes only.</div>`;
     return;
   }
 
-  const isLong = bias === 'LONG';
-  const entry = cur;
-  const tp1 = isLong ? cur + at*2 : cur - at*2;
-  const tp2 = isLong ? cur + at*3.5 : cur - at*3.5;
-  const sl  = isLong ? cur - at*1.2 : cur + at*1.2;
-  const riskPct = ((Math.abs(cur-sl)/cur)*100).toFixed(2);
-  const rr = (Math.abs(tp1-entry)/Math.abs(entry-sl)).toFixed(1);
+  const isL=bias==='LONG', entry=cur, tp1=isL?cur+atVal*2:cur-atVal*2, tp2=isL?cur+atVal*3.5:cur-atVal*3.5, sl=isL?cur-atVal*1.2:cur+atVal*1.2;
+  const riskPct=((Math.abs(cur-sl)/cur)*100).toFixed(2), rr=(Math.abs(tp1-entry)/Math.abs(entry-sl)).toFixed(1);
 
-  body.innerHTML = `
-    ${methHtml}
-    <div class="ai-rec ${isLong?'long':'short'}">⚡ RECOMMENDATION: ${isLong?'LONG ▲':'SHORT ▼'} ${currentInst.name}</div>
-    <div class="ai-reasoning">${reasoning}</div>
-    <div class="ai-levels">
-      <div class="ai-lvl-row"><span class="al-lbl">ENTRY (CURRENT MARKET)</span><span class="al-val entry">${entry.toFixed(dec)} ${currentInst.unit}</span></div>
-      <div class="ai-lvl-row"><span class="al-lbl">TAKE PROFIT 1 &nbsp;<span style="color:var(--mut)">(2× ATR)</span></span><span class="al-val tp">${tp1.toFixed(dec)} ${currentInst.unit}</span></div>
-      <div class="ai-lvl-row"><span class="al-lbl">TAKE PROFIT 2 &nbsp;<span style="color:var(--mut)">(3.5× ATR)</span></span><span class="al-val tp">${tp2.toFixed(dec)} ${currentInst.unit}</span></div>
-      <div class="ai-lvl-row"><span class="al-lbl">STOP LOSS &nbsp;<span style="color:var(--mut)">(1.2× ATR · ${riskPct}% risk)</span></span><span class="al-val sl">${sl.toFixed(dec)} ${currentInst.unit}</span></div>
-      <div class="ai-lvl-row"><span class="al-lbl">ATR (14-PERIOD)</span><span class="al-val" style="color:var(--mut)">${at.toFixed(dec)}</span></div>
-      <div class="ai-lvl-row"><span class="al-lbl">RISK / REWARD (TP1)</span><span class="al-val rr">1 : ${rr}</span></div>
-    </div>
-    <div class="ai-reasoning">
-      <strong>Nearby technical levels:</strong><br>
-      Fib ${isLong?'support':'resistance'}: ${(isLong?a.fib.r618:a.fib.r382).toFixed(dec)}&nbsp;|&nbsp;
-      MA20: ${a.ma20?.toFixed(dec)??'N/A'}&nbsp;|&nbsp;MA50: ${a.ma50?.toFixed(dec)??'N/A'}<br><br>
-      <span style="color:var(--mut);font-size:10px">Risk no more than 1–2% of capital per trade. Levels self-adjust to current ATR volatility.</span>
-    </div>
-    <div class="ai-warn">⚠ NOT FINANCIAL ADVICE — Algorithmic signal for educational purposes only. Always apply independent risk management.</div>`;
+  body.innerHTML=`${meth}<div class="ai-rec ${isL?'long':'short'}">⚡ ${isL?'LONG ▲':'SHORT ▼'} ${currentName}</div><div class="ai-reasoning">${reasoning}</div><div class="ai-levels"><div class="ai-lvl-row"><span class="al-lbl">ENTRY</span><span class="al-val entry">${entry.toFixed(dec)} ${currentUnit}</span></div><div class="ai-lvl-row"><span class="al-lbl">TAKE PROFIT 1 (2× ATR)</span><span class="al-val tp">${tp1.toFixed(dec)} ${currentUnit}</span></div><div class="ai-lvl-row"><span class="al-lbl">TAKE PROFIT 2 (3.5× ATR)</span><span class="al-val tp">${tp2.toFixed(dec)} ${currentUnit}</span></div><div class="ai-lvl-row"><span class="al-lbl">STOP LOSS (1.2× ATR · ${riskPct}% risk)</span><span class="al-val sl">${sl.toFixed(dec)} ${currentUnit}</span></div><div class="ai-lvl-row"><span class="al-lbl">ATR (14)</span><span class="al-val" style="color:var(--mut)">${atVal.toFixed(dec)}</span></div><div class="ai-lvl-row"><span class="al-lbl">RISK / REWARD (TP1)</span><span class="al-val rr">1 : ${rr}</span></div></div><div class="ai-reasoning"><strong>Technical levels:</strong> Fib ${isL?'support':'resistance'} ${(isL?fib.r618:fib.r382).toFixed(dec)} · MA20 ${analysisCache.ma20?.toFixed(dec)??'N/A'} · MA50 ${analysisCache.ma50?.toFixed(dec)??'N/A'}<br><span style="color:var(--mut);font-size:10px">Risk max 1–2% of capital. ATR levels auto-adjust to current volatility.</span></div><div class="ai-warn">⚠ NOT FINANCIAL ADVICE — Algorithmic signal for educational purposes only.</div>`;
 }
+function closeAI(){document.getElementById('aiModal').classList.remove('open')}
 
-function closeAI() { document.getElementById('aiModal').classList.remove('open'); }
+// Controls
+function setTF(tf,btn){currentTF=tf;document.querySelectorAll('.tf-b').forEach(b=>b.classList.remove('on'));btn.classList.add('on');if(currentSym)createWidget(currentSym)}
+function setTab(n,btn){document.querySelectorAll('.tp').forEach(t=>t.classList.remove('on'));document.getElementById(`tp_${n}`).classList.add('on');document.querySelectorAll('.tab-b').forEach(b=>b.classList.remove('on'));btn.classList.add('on')}
+function reloadChart(){if(currentSym) createWidget(currentSym);}
+function setStatus(t,txt){document.getElementById('sDot').className=`s-dot ${t}`;document.getElementById('sTxt').className=`s-txt ${t}`;document.getElementById('sTxt').textContent=txt;document.getElementById('updTxt').textContent=new Date().toLocaleTimeString('en-AU')}
 
-// ══════════════════════════════════════════════════════════════
-// CONTROLS
-// ══════════════════════════════════════════════════════════════
-function setTF(tf, btn) {
-  if (tf === currentTF) return;
-  currentTF = tf;
-  document.querySelectorAll('.tf-btn').forEach(b => b.classList.remove('on'));
-  btn.classList.add('on');
-  createTVWidget(currentInst, tf);
-}
-
-function setTab(name, btn) {
-  document.querySelectorAll('.tp').forEach(t => t.classList.remove('on'));
-  document.getElementById(`tp_${name}`).classList.add('on');
-  document.querySelectorAll('.tab-b').forEach(b => b.classList.remove('on'));
-  btn.classList.add('on');
-}
-
-function reloadChart() {
-  createTVWidget(currentInst, currentTF);
-  buildAnalysis(currentInst);
-}
-
-// ══════════════════════════════════════════════════════════════
-// INIT
-// ══════════════════════════════════════════════════════════════
-window.addEventListener('DOMContentLoaded', () => {
-  buildInstBar();
-
-  // Wait for TradingView script
-  const tryInit = () => {
-    if (typeof TradingView !== 'undefined') {
-      selectInst(INSTRUMENTS[0]);
-    } else {
-      setTimeout(tryInit, 300);
-    }
-  };
-  tryInit();
-});
+window.addEventListener('DOMContentLoaded',()=>{});
 </script>
 </body>
 </html>
